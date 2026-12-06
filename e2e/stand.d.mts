@@ -10,6 +10,8 @@ export interface StandState {
   pid: number;
   url: string;
   port: number;
+  /** How much the server widens every request limit: 1 keeps the product's own (`CRM_STAND_RATE_SCALE`). */
+  rateScale: number;
   engine: "sqlite" | "postgres" | "mysql";
   work: string;
   dataDir: string;

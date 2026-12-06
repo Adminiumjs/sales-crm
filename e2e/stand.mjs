@@ -400,6 +400,12 @@ export async function standUp() {
   mkdirSync(dataDir, { recursive: true });
   const source = await sourceDatabase(engine, work, engineRequire);
 
+  /*
+   * How much the server widens every request limit (Adminium's `ADMINIUM_RATE_LIMIT_SCALE`, a test server's only):
+   * 50 by default, so the specs never wait out a person's minute or the sign-ins' (they waited about 66 of the run's 87
+   * minutes). `CRM_STAND_RATE_SCALE=1` keeps the product's own limits: `limits.e2e.ts` proves them on such a stand.
+   */
+  const rateScale = Math.max(1, Math.min(1000, Number(process.env.CRM_STAND_RATE_SCALE ?? "50") || 1));
   const env = {};
   for (const [key, value] of Object.entries(process.env)) {
     if (value === undefined || key.startsWith("ADMINIUM_") || key === "NODE_ENV") continue;
@@ -411,6 +417,7 @@ export async function standUp() {
     ADMINIUM_DATA_DIR: dataDir,
     ADMINIUM_SECRET: createHash("sha256").update(`crm-stand-${work}`).digest("hex"),
     ADMINIUM_ADD_ON_DEV_TRUST: "invoices,inventory,forms,live-chat,pages",
+    ADMINIUM_RATE_LIMIT_SCALE: String(rateScale),
     // The engine reads that list only on a server whose NODE_ENV says test or development (refused unset after 0.3.66).
     NODE_ENV: "test",
     // The customer's quote page is served by this same server and calls its public API: "self" is that page's origin.
@@ -439,7 +446,7 @@ export async function standUp() {
     writeFileSync(clockFile, still ? `${String(at)} still` : String(at));
     process.kill(child.pid, "SIGUSR2");
   };
-  const state = { pid: child.pid, url, port, engine, work, dataDir, adminiumRepo, drop: source.drop, owner: OWNER, staffPassword: STAFF_PASSWORD, timeZone, startedAt: startAt === null ? null : new Date(startAt).toISOString(), version: { server: says, standIn: standIn === "" ? null : standIn, manifestAsks: manifest.compatibility.minAdminiumVersion } };
+  const state = { pid: child.pid, url, port, rateScale, engine, work, dataDir, adminiumRepo, drop: source.drop, owner: OWNER, staffPassword: STAFF_PASSWORD, timeZone, startedAt: startAt === null ? null : new Date(startAt).toISOString(), version: { server: says, standIn: standIn === "" ? null : standIn, manifestAsks: manifest.compatibility.minAdminiumVersion } };
   const save = () => writeFileSync(STATE_FILE, JSON.stringify(state, null, 2), { mode: 0o600 });
   save();
   log(`server pid ${String(child.pid)} on ${url} (${engine}); log ${logFile}`);

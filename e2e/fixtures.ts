@@ -17,7 +17,8 @@ import { readState, STAND_DIR, type StandState } from "./stand.mjs";
 
 const AUTH_DIR = join(STAND_DIR, "auth");
 const SIGN_INS = join(STAND_DIR, "sign-ins.json");
-const PER_MINUTE = 4;
+/** Sign-ins a minute this side keeps to: under the server's five, times the stand's rate scale. */
+const perMinute = (): number => 4 * (readState()?.rateScale ?? 1);
 
 export function stand(): StandState {
   const state = readState();
@@ -30,7 +31,7 @@ export async function takeTurn(): Promise<void> {
   for (;;) {
     const now = Date.now();
     const recent = (existsSync(SIGN_INS) ? (JSON.parse(readFileSync(SIGN_INS, "utf8")) as number[]) : []).filter((at) => now - at < 61_000);
-    if (recent.length < PER_MINUTE) {
+    if (recent.length < perMinute()) {
       writeFileSync(SIGN_INS, JSON.stringify([...recent, now]));
       return;
     }
@@ -77,6 +78,8 @@ export async function authOf(browser: Browser, person: string): Promise<string> 
  * cheap read says how much is left and when the minute ends, and with less than 40 % left the test waits it out.
  */
 async function paced(request: APIRequestContext): Promise<void> {
+  // A stand with widened limits leaves every person's minute far from spent.
+  if ((readState()?.rateScale ?? 1) > 1) return;
   for (let tries = 0; tries < 3; tries += 1) {
     const res = await request.get("/api/v1/me/prefs").catch(() => null);
     if (res === null) return;
