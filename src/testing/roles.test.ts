@@ -80,6 +80,9 @@ const MATRIX: readonly (readonly [readonly string[], ...string[]])[] = [
   [["quote_lines"], "RCUDX", "RCUD:deal-quote", "RCUD;r=own;u=own-not-helper;d=own-not-helper", "R:own", "-", "-", "-", "-", "RX"],
   // A quote's payments are written by Adminium alone, when money arrives or is given back: read wherever the quote is.
   [["quote_payments"], "R", "R:deal-pay", "R:own", "R:own", "-", "-", "-", "-", "R"],
+  // A customer's "Cancel a contract" (plan 84): the CRM admin and the sales manager find its quote and tick it checked.
+  // Nobody types one in: it comes through the public door alone, and nobody takes one away.
+  [["withdrawals"], "RU", "RU", "-", "-", "-", "-", "-", "-", "-"],
   // The price list: a rep reads what a thing costs at list and writes none of it.
   [["price_list"], "RCUD", "RCU", "R", "-", "-", "-", "-", "-", "R"],
   // Private: each person's own, and nobody else's, the install's owner included. A view nobody owns is nobody's.
@@ -203,6 +206,8 @@ const PERSONAL: Record<string, readonly RoleKey[]> = {
   job_visits: ["admin", "ops-manager", "crew"],
   // A subcontractor's address: the office asks him for his certificate there (P25, e-mail 11). Read-only sees it masked.
   subcontractors: ["admin", "ops-manager"],
+  // Who cancelled a contract, and the address the receipt goes to: the two who check a cancellation against its quote.
+  withdrawals: ["admin", "sales-manager"],
 };
 
 /** The settings the sales manager may change: the Selling keys. */
@@ -217,7 +222,7 @@ const HAND_OVERS: Record<string, readonly RoleKey[]> = {
 
 /** The nine parts, each a heading of the menu, and the last heading for the app's own two tables. */
 const PARTS: readonly (readonly [string, readonly string[]])[] = [
-  ["selling", ["stages", "deals", "deal_stage_changes", "follow_ups", "activities", "lost_reasons", "quotes", "quote_lines", "quote_payments", "comments", "saved_views", "saved_searches", "nudge_snoozes", "deal_members", "deal_marks", "site_visits", "visit_notes", "visit_agreed", "price_list", "deal_amount_changes"]],
+  ["selling", ["stages", "deals", "deal_stage_changes", "follow_ups", "activities", "lost_reasons", "quotes", "quote_lines", "quote_payments", "comments", "saved_views", "saved_searches", "nudge_snoozes", "deal_members", "deal_marks", "site_visits", "visit_notes", "visit_agreed", "price_list", "deal_amount_changes", "withdrawals"]],
   ["accounts", ["companies", "contacts", "territories", "territory_places", "renewals", "referrals"]],
   ["team", ["reps", "targets", "one_to_ones", "one_to_one_sessions", "coaching_plans", "coaching_areas", "actions", "meetings", "meeting_slots", "meeting_decisions", "threads", "thread_members", "messages", "starters", "starter_steps", "covers", "cover_notes"]],
   ["inbox", ["enquiries", "shows"]],
@@ -230,6 +235,12 @@ const PARTS: readonly (readonly [string, readonly string[]])[] = [
 ];
 
 const LOCALES = ["en-US", "de-DE", "fr-FR", "cs-CZ", "da-DK", "zh-CN", "zh-TW", "ar-EG"] as const;
+
+/** The records pages not named crm-<table>. */
+const PAGES_NAMED_APART: Record<string, string> = {
+  // The legal kit's table keeps the law's word; the page is named for what the customer did (Cancel a contract).
+  withdrawals: "crm-cancellations",
+};
 
 /* ─────────────────────────────────────────────────────────────────────────── */
 /*  READING THE MATRIX AND THE MANIFEST                                        */
@@ -538,10 +549,25 @@ describe("the app brings nine roles", () => {
 
   it("grants only a table right, a page to view, and the app's staff screens", () => {
     const known = /^(table:@[a-z_]+:(read|create|update|delete|export|import|read_pii)|page:@[a-z][a-z0-9-]*:view|app:@:staff)$/;
+    // Beside them, by name: a refund, the texts, the legal texts (plan 84) and the one page whose layout is the CRM admin's to change.
+    const named = ["payments:@:refund", "texts:@:read", "texts:@:reply", "legal:@:edit", "page:@crm-cancellations:edit"];
     for (const r of roles) {
-      expect(r.permissions.filter((grant) => !known.test(grant) && grant !== "payments:@:refund" && grant !== "texts:@:read" && grant !== "texts:@:reply"), r.key).toEqual([]);
+      expect(r.permissions.filter((grant) => !known.test(grant) && !named.includes(grant)), r.key).toEqual([]);
       expect(r.permissions.length, `${r.key} repeats a grant`).toBe(new Set(r.permissions).size);
       expect(r.permissions, r.key).toContain("app:@:staff");
+    }
+  });
+
+  it("lets the CRM admin write and publish the legal texts, and nobody else; gives no role a page to change", () => {
+    expect(roles.filter((r) => r.permissions.includes("legal:@:edit")).map((r) => r.key)).toEqual(["admin"]);
+    const edits = roles.flatMap((r) => r.permissions.filter((grant) => /^page:@[a-z0-9-]+:edit$/.test(grant)).map((grant) => `${r.key}: ${grant}`));
+    expect(edits).toEqual([]);
+  });
+
+  it("lets the CRM admin and the sales manager change only a cancellation's quote, its check and their note", () => {
+    for (const key of ["admin", "sales-manager"]) {
+      expect(role(key).permissions, key).toContain("table:@withdrawals:update");
+      expect((role(key).limits as Record<string, { writable?: string[] }> | undefined)?.["withdrawals"]?.writable, key).toEqual(["order_id", "checked", "staff_note"]);
     }
   });
 
@@ -576,13 +602,13 @@ describe("the matrix covers every table, and every table's every role", () => {
   it("lists each of the manifest's tables once", () => {
     expect(MATRIX_TABLES.length).toBe(new Set(MATRIX_TABLES).size);
     expect([...MATRIX_TABLES].sort()).toEqual(tables.map((table) => table.ref).sort());
-    expect(MATRIX_TABLES).toHaveLength(79);
+    expect(MATRIX_TABLES).toHaveLength(80);
   });
 
-  it("has nine roles by seventy-nine tables: 711 cells", () => {
+  it("has nine roles by eighty tables: 720 cells", () => {
     let cells = 0;
     for (const key of ROLES) cells += EXPECTED.get(key)?.size ?? 0;
-    expect(cells).toBe(711);
+    expect(cells).toBe(720);
   });
 });
 
@@ -754,7 +780,8 @@ describe("one records page per table, under the heading of its part", () => {
     for (const page of pages) {
       expect(page.template, page.ref).toBe("page-crud");
       expect(Object.keys(page.bindings ?? {}), page.ref).toEqual(["rows"]);
-      expect(page.ref, page.ref).toBe(`crm-${(page.bindings?.["rows"] ?? "").replaceAll("_", "-")}`);
+      const rows = page.bindings?.["rows"] ?? "";
+      expect(page.ref, page.ref).toBe(PAGES_NAMED_APART[rows] ?? `crm-${rows.replaceAll("_", "-")}`);
     }
   });
 
@@ -791,7 +818,9 @@ describe("one records page per table, under the heading of its part", () => {
   for (const key of ROLES) {
     it(`${key}: a page for every table it reads, and no page of a table it cannot read`, () => {
       const reads = MATRIX_TABLES.filter((ref) => holds(key, ref, "read"));
-      const viewed = role(key).permissions.filter((grant) => grant.startsWith("page:@")).map((grant) => grant.split(":")[1]?.slice(1) ?? "");
+      const viewed = role(key).permissions.filter((grant) => grant.startsWith("page:@") && grant.endsWith(":view")).map((grant) => grant.split(":")[1]?.slice(1) ?? "");
+      // A page the role changes is a page on its menu.
+      for (const grant of role(key).permissions.filter((one) => one.startsWith("page:@") && !one.endsWith(":view"))) expect(viewed, `${key}: ${grant}`).toContain(grant.split(":")[1]?.slice(1));
       // Every table the role reads has its page on the role's menu.
       for (const ref of reads) expect(viewed, `${key} reads ${ref} and has no page for it`).toContain(pageOfTable.get(ref)?.ref);
       // No page on the menu shows a table the role cannot read.
@@ -813,8 +842,8 @@ describe("one records page per table, under the heading of its part", () => {
   }
 
   it("counts each role's menu", () => {
-    const menu = Object.fromEntries(ROLES.map((key) => [key, role(key).permissions.filter((grant) => grant.startsWith("page:@")).length]));
-    expect(menu).toEqual({ admin: 78, "sales-manager": 64, rep: 62, "account-manager": 38, marketer: 8, "front-desk": 11, "ops-manager": 28, crew: 20, "read-only": 72 });
+    const menu = Object.fromEntries(ROLES.map((key) => [key, role(key).permissions.filter((grant) => grant.startsWith("page:@") && grant.endsWith(":view")).length]));
+    expect(menu).toEqual({ admin: 79, "sales-manager": 65, rep: 62, "account-manager": 38, marketer: 8, "front-desk": 11, "ops-manager": 28, crew: 20, "read-only": 72 });
   });
 });
 

@@ -12,6 +12,7 @@ import { describe, expect, it } from "vitest";
 import released from "../../manifest.json";
 import whole from "../../whole/manifest.json";
 import { validateManifest } from "./manifest/index.ts";
+import { compareSemver } from "./manifest/semver.ts";
 import { installFloorWords, SMS_WORDS_FLOOR } from "./manifest/words.ts";
 
 const LOCALES = ["en-US", "de-DE", "fr-FR", "da-DK", "cs-CZ", "ar-EG", "zh-CN", "zh-TW"];
@@ -36,7 +37,9 @@ for (const [name, raw] of [
     it("passes the validator, and needs the Adminium that knows the text words", () => {
       const result = validateManifest(raw);
       expect(result.ok ? [] : result.issues).toEqual([]);
-      expect(doc.compatibility.minAdminiumVersion).toBe(SMS_WORDS_FLOOR);
+      // The legal texts (plan 84) lift the floor past the text words' own.
+      expect(doc.compatibility.minAdminiumVersion).toBe("0.3.91");
+      expect(compareSemver(doc.compatibility.minAdminiumVersion, SMS_WORDS_FLOOR)).toBeGreaterThanOrEqual(0);
       // Exactly the words this app says: people's phones, the roles' grants, the replies switch and the form's box.
       const words = [...new Set(installFloorWords(raw).map((one) => one.word))].filter((word) => ["people.phone", "roles.texts", "textReplies", "textTemplates", "publicAccess.textConsent", "outbox.channels"].includes(word));
       expect(words.sort()).toEqual(["people.phone", "publicAccess.textConsent", "roles.texts", "textReplies"]);

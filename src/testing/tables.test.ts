@@ -123,8 +123,15 @@ const TABLES: Record<string, { nullable: readonly string[] }> = {
       "pay_paid_at",
       "pay_provider",
       "pay_open",
+      // The legal texts a quote was accepted under, when, and whether the version was assumed: empty until it is accepted.
+      "legal_version",
+      "terms_accepted_at",
+      "legal_assumed",
     ],
   },
+  // A customer's "Cancel a contract" (plan 84). What she may leave out (which parts, her language), where she sent it from
+  // and its retry key; the number and the moment Adminium writes; and the office's half, empty until it checks it.
+  withdrawals: { nullable: ["number_seq", "number", "which", "language", "surface", "client_key", "received_at", "order_id", "checked_at", "checked_by", "staff_note"] },
   price_list: { nullable: [] },
   quote_lines: { nullable: ["description", "rate", "discount", "currency", "amount", "price_id", "list_rate"] },
   // A payment of an accepted quote, written by Adminium: an online one carries its reference, service and currency; one
@@ -339,6 +346,7 @@ const TABLES: Record<string, { nullable: readonly string[] }> = {
       "sign_off_id",
       "subcontractor_id",
       "enquiry_id",
+      "withdrawal_id",
       "was",
       "deal_id",
       "due_at",
@@ -349,12 +357,20 @@ const TABLES: Record<string, { nullable: readonly string[] }> = {
     ],
   },
   settings: {
-    nullable: ["showroom_address", "depot_name", "depot_address", "depot_town", "depot_region", "depot_postal_code", "depot_country", "depot_place", "office_phone", "depot_lat", "depot_lng", "aftercare_owner_id", "brochure_link", "brochure_follow_up_owner_id"],
+    nullable: ["showroom_address", "depot_name", "depot_address", "depot_town", "depot_region", "depot_postal_code", "depot_country", "depot_place", "office_phone", "depot_lat", "depot_lng", "aftercare_owner_id", "brochure_link", "brochure_follow_up_owner_id",
+      // The business the quote page names, and the page's look: empty until the CRM admin writes them.
+      "business_name", "business_address", "tagline", "logo", "accent", "accent_dark", "look",
+      // Whether the consumer parts show, worked out from "Sells to consumers in the EU" (a yes or no, never empty: off on
+      // a new install and on an update, so an empty one can never read as on).
+      "eu_on"],
   },
 };
 
-/** How many tables the manifest holds: the 75 of the app's ten parts, the price list, and the weekdays a crew works. */
-const TABLE_COUNT = 79;
+/**
+ * How many tables the manifest holds: the 75 of the app's ten parts, the price list, the weekdays a crew works, and a
+ * customer's cancellations (plan 84).
+ */
+const TABLE_COUNT = 80;
 
 /**
  * The tables only the two people of a row read: a manager and a rep. Each
@@ -388,7 +404,8 @@ const OUTBOX_WORD = {
     // What a moved or a removed visit was, for its e-mail.
     was: "was",
   },
-  links: { contact: "contact_id", quote: "quote_id", deal: "deal_id", visit: "visit_id", referral: "referral_id", booking: "booking_id", job_visit: "job_visit_id", job: "job_id", sign_off: "sign_off_id", subcontractor: "subcontractor_id", enquiry: "enquiry_id" },
+  // …and a customer's cancellation, for its receipt.
+  links: { contact: "contact_id", quote: "quote_id", deal: "deal_id", visit: "visit_id", referral: "referral_id", booking: "booking_id", job_visit: "job_visit_id", job: "job_id", sign_off: "sign_off_id", subcontractor: "subcontractor_id", enquiry: "enquiry_id", withdrawal: "withdrawal_id" },
   // A message about an enquiry (the brochure it asked for) goes to the enquiry's own address: it names no contact.
   recipient: { via: "contact_id", table: "contacts", email: "email", name: "name", fallback: { via: "enquiry_id", email: "email", name: "person" } },
   // The settings row, read by a template as `practice.*` (where the showroom is).
@@ -505,7 +522,7 @@ describe("the manifest holds the tables listed here, and no other", () => {
     expect(tables.map((table) => table.ref).sort()).toEqual(Object.keys(TABLES).sort());
   });
 
-  it("has seventy-nine of them", () => {
+  it("has eighty of them", () => {
     expect(tables).toHaveLength(TABLE_COUNT);
     expect(Object.keys(TABLES)).toHaveLength(TABLE_COUNT);
   });
@@ -1147,8 +1164,9 @@ describe("the outbox table is the shape the outbox word asks for", () => {
 
   it("keeps every link of it empty-able, since not every email is about one", () => {
     const links = (byRef.get("outbox")?.columns ?? []).filter((c) => c.type === "fk");
-    // A message is about a contact, a quote, a deal, a site visit, a referral or a showroom booking.
-    expect(links.map((c) => c.ref)).toEqual(["contact_id", "quote_id", "deal_id", "visit_id", "referral_id", "booking_id", "job_visit_id", "job_id", "sign_off_id", "subcontractor_id", "enquiry_id"]);
+    // A message is about a contact, a quote, a deal, a site visit, a referral, a showroom booking, a job, its visit or its
+    // sign-off, a subcontractor, an enquiry or a cancellation.
+    expect(links.map((c) => c.ref)).toEqual(["contact_id", "quote_id", "deal_id", "visit_id", "referral_id", "booking_id", "job_visit_id", "job_id", "sign_off_id", "subcontractor_id", "enquiry_id", "withdrawal_id"]);
     for (const link of links) expect(link.nullable, link.ref).toBe(true);
   });
 
