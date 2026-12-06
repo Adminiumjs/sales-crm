@@ -90,9 +90,10 @@ describe("every table and page is in the part of its menu heading", () => {
   // The section's first run (the console's twelve entries, P17) has no heading: those pages are read by their own part.
   const headingOf = new Map(pages.filter((page) => page.bindings !== undefined).map((page) => [Object.values(page.bindings)[0]!, page.nav.group === "console" ? page.module : page.nav.group]));
 
-  it("puts the three quote tables and the price list they read in the part of their own, and every other table in its heading's part", () => {
+  it("puts the three quote tables, the price list they read and the cancellations in the part of their own, and every other table in its heading's part", () => {
     // Only a quote's line reads a price: with no quotes the price list would be a page nothing uses. A quote's payments go with it.
-    const ofQuotes = ["quotes", "quote_lines", "quote_payments", "price_list", "deal_amount_changes"];
+    // So does a customer's cancellation (plan 84): the contract it cancels is an accepted quote.
+    const ofQuotes = ["quotes", "quote_lines", "quote_payments", "price_list", "deal_amount_changes", "withdrawals"];
     for (const table of tables) {
       const heading = headingOf.get(table.ref);
       const expected = ofQuotes.includes(table.ref) ? "quotes" : heading === "setup" ? undefined : heading;
@@ -192,6 +193,8 @@ describe("the shipped rules and e-mails are in the part they work for", () => {
       ["certificate-asked", "fleet"],
       // A hand-over's introduction to the customer goes with Selling.
       ["handover-intro", "selling"],
+      // The receipt of a customer's cancellation goes with Quotes, as the cancellation does.
+      ["withdrawal-receipt", "quotes"],
     ]);
   });
 });
@@ -202,7 +205,7 @@ describe("the app stands without Invoices & Receipts", () => {
     expect([...optionalShapeAddOns(manifest)]).toEqual([["invoices", ["quotes"]]]);
     expect(modulesLeftOut(manifest, (addOn) => addOn !== "invoices")).toEqual(["quotes"]);
     expect(modulesLeftOut(manifest, () => true)).toEqual([]);
-    expect([...tablesLeftOut(manifest, ["quotes"])].sort()).toEqual(["deal_amount_changes", "price_list", "quote_lines", "quote_payments", "quotes"]);
+    expect([...tablesLeftOut(manifest, ["quotes"])].sort()).toEqual(["deal_amount_changes", "price_list", "quote_lines", "quote_payments", "quotes", "withdrawals"]);
   });
 
   it("is a whole manifest with the part left out", () => {
@@ -210,27 +213,30 @@ describe("the app stands without Invoices & Receipts", () => {
     const result = validateManifest(left);
     expect(result.ok ? [] : result.issues).toEqual([]);
     const kept = left.requiredSchema.tables as unknown as Table[];
-    expect(kept).toHaveLength(tables.length - 5);
+    expect(kept).toHaveLength(tables.length - 6);
     // Nothing is paid online without quotes: the quote's payable goes with them.
     expect((left as { payments?: unknown }).payments).toBeUndefined();
     // A deal's quoted amount is a plain, empty column until quotes are there.
     const quoted = kept.find((table) => table.ref === "deals")!.columns.find((column) => column.ref === "quoted_amount")!;
     expect(quoted.rules?.["rollup"]).toBeUndefined();
-    // The outgoing e-mails lose their link to a quote, and the quote's own e-mail.
+    // The outgoing e-mails lose their link to a quote and to a cancellation, and the quote's own e-mails and the receipt.
     expect(kept.find((table) => table.ref === "outbox")!.columns.map((column) => column.ref)).not.toContain("quote_id");
+    expect(kept.find((table) => table.ref === "outbox")!.columns.map((column) => column.ref)).not.toContain("withdrawal_id");
     expect((left.outbox.producers as unknown as { kind: string }[]).map((producer) => producer.kind)).toEqual(["visit-confirmed", "visit-moved", "visit-cancelled", "referral-thanks", "referral-code", "showroom-confirmed", "showroom-moved", "showroom-cancelled", "delivery-booked", "delivery-moved", "delivery-cancelled", "signed-copy", "signed-copy-to", "certificate-asked", "handover-intro"]);
     expect(Object.keys(left.outbox.kinds)).toEqual(["handover-intro", "visit-confirmed", "visit-moved", "visit-cancelled", "referral-thanks", "referral-code", "showroom-confirmed", "showroom-moved", "showroom-cancelled", "delivery-booked", "delivery-moved", "delivery-cancelled", "signed-copy", "signed-copy-to", "certificate-asked", "brochure"]);
     // The visit's, the referral's, the showroom's and a delivery's e-mails still go, and read nothing of a quote.
     const templates = (left as unknown as { emailTemplates: { key: string }[] }).emailTemplates;
     expect(templates.filter((one) => /^crm-(visit|referral|showroom)-/.test(one.key))).toHaveLength(8);
     for (const template of templates.filter((one) => /^crm-(visit|referral|showroom)-/.test(one.key))) expect(JSON.stringify(template), template.key).not.toMatch(/\{\{quote\.|quote_lines/);
-    expect((left.pages as unknown as Page[]).filter((page) => page.ref.includes("quote"))).toEqual([]);
+    expect((left.pages as unknown as Page[]).filter((page) => page.ref.includes("quote") || page.ref === "crm-cancellations")).toEqual([]);
+    // Nobody with no account reaches anything: the quote's link, the page's look and "Cancel a contract" are all of Quotes.
+    expect((left as unknown as { publicAccess: { table: string; key?: string }[] }).publicAccess.filter((entry) => entry.key !== "forms" && entry.key !== "chat")).toEqual([]);
     expect((left.automations as unknown as { key: string }[]).map((rule) => rule.key)).toEqual(["deal-made", "deal-stage-changed", "deal-stage-was", "deal-won-job", "nudge-quiet", "nudge-stuck", "nudge-soon", "follow-up-due", "deal-handed-over", "week-rep", "week-manager", "day-sheet-changed", "day-sheet-crew", "day-sheet-moved", "day-sheet-left-waiting", "day-sheet-left-removed", "day-sheet-left-told", "sign-off-refused", "aftercare-call", "brochure-asked", "survey-after-sign-off"]);
     // Every role is still there, without a grant, a limit or a part that names quotes.
     const leftRoles = left.roles as unknown as Role[];
     expect(leftRoles.map((role) => role.key)).toEqual(roles.map((role) => role.key));
     for (const role of leftRoles) {
-      expect(role.permissions.filter((grant) => grant.includes("quote")), role.key).toEqual([]);
+      expect(role.permissions.filter((grant) => grant.includes("quote") || grant.includes("withdrawals") || grant.includes("crm-cancellations")), role.key).toEqual([]);
       expect(Object.keys(role.limits ?? {}).filter((ref) => ref.startsWith("quote")), role.key).toEqual([]);
       expect(role.modules, role.key).not.toContain("quotes");
     }

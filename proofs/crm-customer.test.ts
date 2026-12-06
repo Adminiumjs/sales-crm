@@ -35,7 +35,7 @@ import { adminPasswordHash, ADMIN_PASSWORD, sessionCookie } from './auth-helpers
 import { makeEnv, TEST_SECRET } from './helpers.js';
 
 // The server says the version it was built at (0.3.26 until the release); the app's floor is the release to come.
-vi.mock('../src/version.js', () => ({ APP_VERSION: '0.3.76' }));
+vi.mock('../src/version.js', () => ({ APP_VERSION: '0.3.91' }));
 
 type Dialect = 'sqlite' | 'postgres' | 'mysql';
 const POSTGRES_URL = process.env.TEST_POSTGRES_URL || undefined;
@@ -253,6 +253,8 @@ const QUOTE = [
   ...['id', 'number', 'version', 'status', 'valid_until', 'currency', 'tax_name', 'tax_rate', 'subtotal', 'tax', 'total', 'notes', 'sent_at', 'decided_at', 'accepted_name'],
   // What the quote asks on acceptance, what was paid, given back and is left, and whether it can be paid now: of its own quote only.
   ...['pay_ask', 'pay_pct', 'pay_amount', 'pay_paid', 'pay_refunded', 'pay_due', 'pay_paid_at', 'pay_open'],
+  // Whether it is made to the customer's specification (no right of withdrawal): the page says so while the consumer parts show.
+  'made_to_spec',
 ];
 const LINE = ['id', 'document_id', 'position', 'description', 'qty', 'rate', 'discount_kind', 'discount', 'currency', 'amount'];
 
@@ -344,8 +346,9 @@ for (const [dialect, reachable] of LEGS) {
     });
 
     it('the install makes the quote\'s own key, and that key serves two refs and no other', async () => {
-      // The app has nothing for a customer who holds no link, so the install hands back the quote's key alone.
-      expect(Object.keys(s.token)).toEqual(['quote']);
+      // Beside it the default key, for a customer who holds no link: "Cancel a contract" and the page's look alone
+      // (`crm-legal.test.ts` holds what it serves).
+      expect(Object.keys(s.token).sort()).toEqual(['customer', 'quote']);
       const config = (await pub('GET', '/config')).json() as { data?: { refs: Record<string, unknown> }; refs?: Record<string, unknown> };
       expect(Object.keys((config.data ?? config).refs as Record<string, unknown>).sort()).toEqual([refs.lines, refs.quotes].sort());
     });
@@ -408,7 +411,8 @@ for (const [dialect, reachable] of LEGS) {
       expect(await listed(refs.quotes, held)).toHaveLength(1);
       const v2 = made(await post('dana', 'quotes', { deal_id: deal, sent_to_contact_id: contact, version: 2, replaces_id: v1.id }));
       made(await post('dana', 'quote_lines', { document_id: v2, qty: 10, rate: 100, price_id: item }));
-      expect(said(await patch('dana', 'quotes', v2, { status: 'sent' }))).toBe('ok');
+      const sentV2 = await patch('dana', 'quotes', v2, { status: 'sent' });
+      expect(said(sentV2), sentV2.body).toBe('ok');
       expect((await quoteRow(v1.id))['status']).toBe('withdrawn');
       // The session the old link opened, and the old link itself, now reach nothing of either version.
       for (const session of [held, undefined]) {

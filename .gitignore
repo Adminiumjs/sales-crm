@@ -15,3 +15,9 @@ dist-surface
 e2e/.stand
 e2e/.results
 e2e/.logs
+
+# The visual stage and its runs.
+dist-visual
+test-results
+playwright-report
+e2e/visual/__screenshots__/darwin

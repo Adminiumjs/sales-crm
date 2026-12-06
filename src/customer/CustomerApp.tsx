@@ -10,17 +10,33 @@
  * code the customer already holds, in this tab's own storage, gone with the
  * tab), and on the way back it opens that quote and looks for the payment.
  */
+import "../styles/customer-tokens.css";
+import "@adminiumjs/skin-kit/contract.css";
+import "../styles/customer.css";
+import "../styles/looks.css";
+
 import { createPublicClient } from "@adminiumjs/public-client";
-import { useEffect, useState } from "react";
+import type { Gate } from "@adminiumjs/public-client/gate";
+import { useEffect, useMemo, useState } from "react";
 
 import { I18nProvider } from "../i18n/index.tsx";
+import { mountKey } from "../lib/mountKey.ts";
 import { resolveSurfaceConfig } from "../publicConfig.ts";
 import { configBase } from "../staffConnection.ts";
+import { bootSkin } from "../skin/kit.tsx";
+import { startLookPreview } from "./lookPreview.ts";
+import { Cancel } from "./Cancel.tsx";
 import { quoteLink, type QuoteDoor, type QuoteLink } from "./data.ts";
+import { Frame } from "./Frame.tsx";
+import { Gated } from "./Gated.tsx";
+import { LegalPage, NotFoundCard } from "./LegalPage.tsx";
 import { QuotePage, type Paying } from "./QuotePage.tsx";
+import { keepQuoteCode, useRoute, type Route } from "./route.ts";
+import { GATE, loadSite, useGate, type Site } from "./site.ts";
+import { SiteContext, type SiteValue } from "./siteContext.tsx";
 
 /** Where this tab keeps the quote it went to pay for, and how long that holds. */
-const PAYING_KEY = "crm-quote-paying";
+const PAYING_KEY = mountKey("crm-quote-paying");
 const PAYING_HOLDS_MS = 3 * 3_600_000;
 
 /** The quote this tab went to pay for, when it did so lately; null otherwise. Never throws: storage may be refused. */
@@ -74,7 +90,7 @@ async function openLink(): Promise<Opening> {
    * their own sign-in: the token their writes carry comes with the side's
    * config, to them alone. Anybody else's client carries none.
    */
-  const options = { baseUrl: config?.baseUrl ?? "", publishableKey: key ?? "", ...(side.csrfToken === null ? {} : { csrfToken: side.csrfToken }) } as Parameters<typeof createPublicClient>[0];
+  const options = { baseUrl: config?.baseUrl ?? "", publishableKey: key ?? "", onSurfaceRefused: GATE.refused, ...(side.csrfToken === null ? {} : { csrfToken: side.csrfToken }) } as Parameters<typeof createPublicClient>[0];
   const client = config === null || key === undefined ? null : createPublicClient(options);
   const storage = tabStorage();
   const typed = codeOf(window.location.hash);
@@ -87,6 +103,7 @@ async function openLink(): Promise<Opening> {
     // Kept a while longer; it ends with the tab.
   }
   const code = typed !== "" ? typed : (kept ?? "");
+  keepQuoteCode(code);
   return {
     link: quoteLink(doorOf(client), code, config?.tables ?? {}, side.clock),
     paying: {
@@ -126,9 +143,29 @@ async function sideFacts(): Promise<{ clock: () => Date; csrfToken: string | nul
   return { clock: () => new Date(), csrfToken: null };
 }
 
-export default function CustomerApp({ open = openLink }: { open?: () => Promise<Opening> }) {
+/**
+ * The customer side: the side around the quote read once (`site.ts`) and the business's own skin package worn, before
+ * the first paint; then the screen the address names (`route.ts`): the quote its link opens, a legal page, "Cancel a
+ * contract", or, behind the surface's gate, the gated screen (the legal pages and "Cancel a contract" stay open).
+ * `open` and `site` are the stage's (`src/stage/`) in a test; a real start reads Adminium.
+ */
+export default function CustomerApp({ open = openLink, site: readSite = startSite }: { open?: () => Promise<Opening>; site?: () => Promise<Site> }) {
   const [opening, setOpening] = useState<Opening | null>(null);
+  const [site, setSite] = useState<Site | null>(null);
+  const route = useRoute();
+  const gate = useGate();
   useEffect(() => {
+    let live = true;
+    void readSite().then((next) => {
+      if (live) setSite(next);
+    });
+    return () => {
+      live = false;
+    };
+  }, [readSite]);
+  const onQuote = route.view === "quote";
+  useEffect(() => {
+    if (!onQuote) return;
     let live = true;
     const read = (): void => {
       void open().then((next) => {
@@ -142,6 +179,59 @@ export default function CustomerApp({ open = openLink }: { open?: () => Promise<
       live = false;
       window.removeEventListener("hashchange", read);
     };
-  }, [open]);
-  return <I18nProvider>{opening === null ? null : <QuotePage link={opening.link} paying={opening.paying} />}</I18nProvider>;
+  }, [open, onQuote]);
+  const value = useMemo<SiteValue | null>(() => (site === null ? null : { site, setLegal: (legal) => setSite((was) => (was === null ? was : { ...was, legal })) }), [site]);
+  return (
+    <I18nProvider>
+      {value === null ? null : (
+        <SiteContext.Provider value={value}>
+          <Screen route={route} gate={gate} opening={opening} />
+        </SiteContext.Provider>
+      )}
+    </I18nProvider>
+  );
+}
+
+/** The screens a gated side still draws: the legal pages and "Cancel a contract" (they answer on every surface). */
+const OPEN_PAST_GATE: readonly Route["view"][] = ["legal", "cancel"];
+
+function Screen({ route, gate, opening }: { route: Route; gate: Gate | null; opening: Opening | null }) {
+  if (gate !== null && !OPEN_PAST_GATE.includes(route.view)) {
+    return (
+      <Frame screen="gated">
+        <Gated gate={gate} />
+      </Frame>
+    );
+  }
+  if (route.view === "legal") {
+    return (
+      <Frame screen="legal">
+        <LegalPage page={route.page} />
+      </Frame>
+    );
+  }
+  if (route.view === "cancel") {
+    return (
+      <Frame screen="cancel">
+        <Cancel />
+      </Frame>
+    );
+  }
+  if (route.view === "not-found") {
+    return (
+      <Frame screen="not-found">
+        <NotFoundCard />
+      </Frame>
+    );
+  }
+  return opening === null ? null : <QuotePage link={opening.link} paying={opening.paying} />;
+}
+
+/** A real start: the side as Adminium serves it, and its skin worn before the first paint. */
+async function startSite(): Promise<Site> {
+  const site = await loadSite();
+  await bootSkin(site.skin);
+  // A tab the staff side opened to preview an unsaved look: its values, from that window only, on this origin only.
+  startLookPreview([window.location.origin]);
+  return site;
 }

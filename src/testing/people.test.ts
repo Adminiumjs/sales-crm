@@ -73,7 +73,7 @@ describe("the people of the app", () => {
       ["companies", "companies"],
       ["enquiries", "people"],
     ]);
-    expect(doc.compatibility.minAdminiumVersion).toBe("0.3.76");
+    expect(doc.compatibility.minAdminiumVersion).toBe("0.3.91");
   });
 
   it("names a contact by her name and her address, the one the outbox writes to, and greets her by her first name", () => {
@@ -140,7 +140,7 @@ describe("the people of the app", () => {
 describe("every copy of a contact on another table is named", () => {
   const copies = entry("contacts").copies ?? [];
 
-  it("lists the quote's, the sign-off's, the refused sign-off's, the delivery note's and the showroom booking's", () => {
+  it("lists the quote's, the sign-off's, the refused sign-off's, the delivery note's, the showroom booking's and the cancellation's", () => {
     expect(copies.map((copy) => `${copy.table}.${copy.column}:${copy.holds}${copy.via === undefined ? "" : `<${copy.via}`}`)).toEqual([
       "quotes.to_email:email<sent_to_contact_id",
       "quotes.to_name:name<sent_to_contact_id",
@@ -154,6 +154,9 @@ describe("every copy of a contact on another table is named", () => {
       "refused_sign_offs.signer_name:name",
       "delivery_notes.signed_name:name<signed_by_contact_id",
       "showroom_bookings.visitor_name:name<contact_id",
+      // A cancellation (plan 84) names its customer as she typed it, with no link to a contact: found by the address itself.
+      "withdrawals.name:name",
+      "withdrawals.email:email",
     ]);
   });
 
@@ -195,6 +198,8 @@ describe("what the law keeps", () => {
       ["sign_offs", "contract"],
       ["refused_sign_offs", "contract"],
       ["delivery_notes", "contract"],
+      // A customer's cancellation is the proof she withdrew, and when: kept whole as the contract's own record.
+      ["withdrawals", "contract"],
     ]);
     // A quote is not: a sent quote's copies of the person are blanked with them.
     expect(table("quotes").keep).toBeUndefined();

@@ -51,7 +51,7 @@ interface Action {
 }
 interface Template {
   key: string;
-  locales: Record<string, { subject: string; footer?: string; blocks: { block: string; showWhen?: { var: string }; data: { text: string; section?: string; empty?: string; label?: string; url?: string; lines?: { label: string; amount: string }[] } }[] }>;
+  locales: Record<string, { subject: string; footer?: string; blocks: { block: string; id?: string; showWhen?: { var: string }; data: { text: string; paras?: string[]; onlyWith?: string; section?: string; empty?: string; label?: string; url?: string; lines?: { label: string; amount: string }[] } }[] }>;
 }
 const m = manifest as unknown as {
   automations: Rule[];
@@ -370,11 +370,11 @@ describe("a comment on a deal may mention a colleague", () => {
 });
 
 describe("the e-mails the app ships", () => {
-  const TO_ONE = ["crm-quote-sent", "crm-quote-accepted", "crm-handover-intro", "crm-visit-confirmed", "crm-visit-moved", "crm-visit-cancelled", "crm-referral-thanks", "crm-referral-code", "crm-showroom-confirmed", "crm-showroom-moved", "crm-showroom-cancelled", "crm-delivery-booked", "crm-delivery-moved", "crm-delivery-cancelled"];
+  const TO_ONE = ["crm-quote-sent", "crm-quote-accepted", "crm-handover-intro", "crm-visit-confirmed", "crm-visit-moved", "crm-visit-cancelled", "crm-referral-thanks", "crm-referral-code", "crm-showroom-confirmed", "crm-showroom-moved", "crm-showroom-cancelled", "crm-delivery-booked", "crm-delivery-moved", "crm-delivery-cancelled", "crm-withdrawal-receipt"];
   const shape = (key: string, locale = "en-US") => m.emailTemplates.find((one) => one.key === key)!.locales[locale]!.blocks.map((block) => block.block);
 
-  it("are nineteen: seventeen to one address and two weekly summaries, each in eight languages with a subject and no empty block", () => {
-    expect(m.emailTemplates.map((one) => one.key)).toEqual(["crm-quote-sent", "crm-quote-accepted", "crm-handover-intro", "crm-week-rep", "crm-week-manager", "crm-visit-confirmed", "crm-visit-moved", "crm-visit-cancelled", "crm-referral-thanks", "crm-referral-code", "crm-showroom-confirmed", "crm-showroom-moved", "crm-showroom-cancelled", "crm-delivery-booked", "crm-delivery-moved", "crm-delivery-cancelled", "crm-signed-copy", "crm-certificate-asked", "crm-brochure"]);
+  it("are twenty: eighteen to one address and two weekly summaries, each in eight languages with a subject and no empty block", () => {
+    expect(m.emailTemplates.map((one) => one.key)).toEqual(["crm-quote-sent", "crm-quote-accepted", "crm-handover-intro", "crm-week-rep", "crm-week-manager", "crm-visit-confirmed", "crm-visit-moved", "crm-visit-cancelled", "crm-referral-thanks", "crm-referral-code", "crm-showroom-confirmed", "crm-showroom-moved", "crm-showroom-cancelled", "crm-delivery-booked", "crm-delivery-moved", "crm-delivery-cancelled", "crm-signed-copy", "crm-certificate-asked", "crm-brochure", "crm-withdrawal-receipt"]);
     for (const template of m.emailTemplates) {
       expect(Object.keys(template.locales), template.key).toEqual(LOCALES);
       for (const locale of LOCALES) {
@@ -384,7 +384,11 @@ describe("the e-mails the app ships", () => {
         expect(content.blocks.map((block) => block.block), `${template.key} ${locale}`).toEqual(shape(template.key));
         for (const block of content.blocks) {
           if (block.block === "email.button") expect(String(block.data.label).trim(), `${template.key} ${locale}`).not.toBe("");
-          if (block.block === "email.text" || block.block === "email.heading") expect(String(block.data.text).trim(), `${template.key} ${locale}`).not.toBe("");
+          // A block of paragraphs (the legal texts, the receipt) has no empty one; any other block has its words.
+          if (block.data.paras !== undefined) {
+            expect(block.data.paras.length, `${template.key} ${locale}`).toBeGreaterThan(0);
+            for (const para of block.data.paras) expect(para.trim(), `${template.key} ${locale}`).not.toBe("");
+          } else if (["email.text", "email.heading", "email.quote"].includes(block.block)) expect(String(block.data.text ?? "").trim(), `${template.key} ${locale}`).not.toBe("");
           for (const fact of block.data.lines ?? []) expect(fact.label.trim() !== "" && fact.amount.trim() !== "", `${template.key} ${locale}`).toBe(true);
         }
       }
@@ -397,10 +401,22 @@ describe("the e-mails the app ships", () => {
     expect(shape("crm-quote-sent")).toEqual(["email.heading", "email.text", "email.tax-breakdown", "email.text", "email.button", "email.text"]);
     // Accepted: today's three blocks; between them, only while the quote can be paid online now (`pay_url` is filled only
     // then), what is to pay, the pay button and a button back to the quote. With nothing to pay online it reads as before.
-    expect(shape("crm-quote-accepted")).toEqual(["email.heading", "email.text", "email.tax-breakdown", "email.text", "email.button", "email.button", "email.text"]);
+    // Before the closing line, the legal parts (plan 84): only on a quote accepted under a version of the legal texts, a
+    // line to keep the mail and the terms accepted; while the consumer parts show, the withdrawal information, the EU's
+    // model form and, on any quote, the legal guarantee.
+    const LEGAL = ["email.text", "email.heading", "email.text", "email.heading", "email.text", "email.heading", "email.text", "email.heading", "email.text"];
+    expect(shape("crm-quote-accepted")).toEqual(["email.heading", "email.text", "email.tax-breakdown", "email.text", "email.button", "email.button", ...LEGAL, "email.text"]);
     for (const locale of LOCALES) {
       const blocks = m.emailTemplates.find((one) => one.key === "crm-quote-accepted")!.locales[locale]!.blocks;
-      expect(blocks.map((block) => block.showWhen?.var ?? null), locale).toEqual([null, null, "pay_url", "pay_url", "pay_url", "pay_url", null]);
+      // Sent only while the install has published texts: the texts as published when the mail goes.
+      const versioned = Array(7).fill("legal.version");
+      expect(blocks.map((block) => block.showWhen?.var ?? null), locale).toEqual([null, null, "pay_url", "pay_url", "pay_url", "pay_url", ...versioned, null, null, null]);
+      const legal = blocks.filter((block) => block.id?.startsWith("legal-"));
+      expect(legal.map((block) => block.id), locale).toEqual(["legal-keep-it", "legal-terms-title", "legal-terms", "legal-withdraw-title", "legal-withdraw", "legal-form-title", "legal-form", "legal-guarantee-title", "legal-guarantee"]);
+      // The terms show while the install has some published; everything else only while the consumer parts show.
+      expect(legal.map((block) => block.data.onlyWith), locale).toEqual(["practice.eu_on", "legal.terms", "legal.terms", ...Array(6).fill("practice.eu_on")]);
+      // The page's own closing line stays last.
+      expect(blocks.at(-1)!.id, locale).toBeUndefined();
       expect(blocks.filter((block) => block.block === "email.button").map((block) => block.data.url), locale).toEqual(["{{pay_url}}", "{{manage_url}}#{{quote.share_code}}"]);
       // The amount is the server's, in the quote's own currency: never a figure the mail works out.
       expect(JSON.stringify(blocks), locale).toContain("{{quote.pay_due.money}}");
@@ -427,6 +443,9 @@ describe("the e-mails the app ships", () => {
     expect(JSON.stringify(m.emailTemplates.find((one) => one.key === "crm-referral-thanks"))).not.toContain("referral.reward");
     expect(shape("crm-referral-code")).toEqual(["email.heading", "email.text", "email.box"]);
     for (const locale of LOCALES) expect(m.emailTemplates.find((one) => one.key === "crm-referral-code")!.locales[locale]!.blocks[2]!.data, locale).toMatchObject({ value: "{{referral.reward|}}" });
+    // A cancellation's receipt: what the customer sent, as typed, which parts only when she named them, and why she got it.
+    expect(shape("crm-withdrawal-receipt")).toEqual(["email.heading", "email.text", "email.tax-breakdown", "email.quote", "email.text", "email.text"]);
+    for (const locale of LOCALES) expect(m.emailTemplates.find((one) => one.key === "crm-withdrawal-receipt")!.locales[locale]!.blocks[3]!.data.onlyWith, locale).toBe("withdrawal.which");
     // A delivery: its facts, and the office's phone only when the install keeps one.
     for (const key of ["crm-delivery-booked", "crm-delivery-moved", "crm-delivery-cancelled"]) {
       expect(shape(key)).toEqual(["email.heading", "email.text", "email.tax-breakdown", "email.text"]);
@@ -496,6 +515,8 @@ describe("the outbox", () => {
       "certificate-asked": "crm-certificate-asked",
       // The brochure an enquirer asked for on a website form.
       brochure: "crm-brochure",
+      // The receipt of a customer's "Cancel a contract" (plan 84), to the address she typed.
+      "withdrawal-receipt": "crm-withdrawal-receipt",
     });
     for (const key of Object.values(m.outbox.kinds)) expect(m.emailTemplates.map((one) => one.key)).toContain(key);
   });

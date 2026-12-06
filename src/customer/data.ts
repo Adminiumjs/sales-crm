@@ -64,6 +64,8 @@ export interface CustomerQuote {
   payPaidAt: Date | null;
   /** It can be paid now: accepted, on a deal that is not lost, and something asked. */
   payOpen: boolean;
+  /** Made to the customer's specification: no right of withdrawal (§ 312g(2) Nr. 1 BGB). An install on 0.2.10 serves none: false. */
+  madeToSpec: boolean;
 }
 
 export interface CustomerLine {
@@ -79,14 +81,18 @@ export type Opened =
   | { state: "open"; quote: CustomerQuote; lines: CustomerLine[]; timeZone: string | null; /** Today where the business is, by the SERVER'S clock: `2026-07-28`. */ today: string }
   | { state: "gone" | "unknown" | "closed" | "off" | "unreachable" };
 
-/** What an answer came to. `late`: its last day has passed; `changed`: it was answered or replaced meanwhile. */
-export type Answered = { ok: true; quote: CustomerQuote } | { ok: false; why: "late" | "changed" | "name" | "unreachable" };
+/**
+ * What an answer came to. `late`: its last day has passed; `changed`: it was answered or replaced meanwhile;
+ * `moved`: the business published new legal texts since the page read them (the page reads them again and asks again).
+ */
+export type Answered = { ok: true; quote: CustomerQuote } | { ok: false; why: "late" | "changed" | "name" | "unreachable" | "moved" };
 
 type Row = Record<string, unknown>;
 
 /** The few calls of `@adminiumjs/public-client` this page makes: narrow, so a test can stand in. */
 export interface QuoteDoor {
   openShared: (token: string) => Promise<"opened" | "unknown" | "closed">;
+  /** The key's config: its zone, and its refs (each with the columns a write may carry). */
   config: () => Promise<{ timezone?: string; refs: Record<string, unknown> }>;
   list: (ref: string, options?: { limit?: number }) => Promise<{ data: Row[] }>;
   update: (ref: string, id: string, values: Row) => Promise<Row>;
@@ -146,6 +152,7 @@ export function quoteOf(row: Row): CustomerQuote | null {
     payDue: num(row["pay_due"]),
     payPaidAt: moment(row["pay_paid_at"]),
     payOpen: num(row["pay_open"]) === 1,
+    madeToSpec: row["made_to_spec"] === true || row["made_to_spec"] === 1 || row["made_to_spec"] === "1",
   };
 }
 
@@ -186,8 +193,12 @@ export type Started = { state: "go"; payUrl: string } | { state: "changed" } | {
 
 export interface QuoteLink {
   open: () => Promise<Opened>;
-  /** Accept (with the name typed) or decline. Reads the quote back before it says anything. */
-  answer: (quote: CustomerQuote, to: "accepted" | "declined", name?: string) => Promise<Answered>;
+  /**
+   * Accept (with the name typed, and the legal texts version the page showed) or decline. Reads the quote back before
+   * it says anything. The version goes only where the install's config names the quote's column for it: an install
+   * on an older version of the app takes none.
+   */
+  answer: (quote: CustomerQuote, to: "accepted" | "declined", name?: string, version?: number | null) => Promise<Answered>;
   /** The quote as the server has it now, through the link already opened. */
   refresh: () => Promise<Opened>;
   /** Whether "Pay now" may be offered at all. Never throws: no answer is "not now". */
@@ -225,7 +236,7 @@ export function payable(quote: CustomerQuote, offer: PayOffer | null): boolean {
  * the side's config. `door` is null when the install serves no `quote` key.
  */
 export function quoteLink(door: QuoteDoor | null, token: string, tables: Record<string, string>, now: () => Date = () => new Date()): QuoteLink {
-  let refs: { quotes: string; lines: string } | null = null;
+  let refs: { quotes: string; lines: string; version: string | null } | null = null;
   let timeZone: string | null = null;
 
   async function read(): Promise<Opened> {
@@ -233,7 +244,10 @@ export function quoteLink(door: QuoteDoor | null, token: string, tables: Record<
     if (refs === null) {
       const config = await door.config();
       timeZone = typeof config.timezone === "string" && config.timezone !== "" ? config.timezone : null;
-      refs = { quotes: refOf(config.refs, tables["quotes"] ?? "quotes"), lines: refOf(config.refs, tables["quote_lines"] ?? "quote_lines") };
+      const quotes = refOf(config.refs, tables["quotes"] ?? "quotes");
+      // An install whose quote link takes the version (0.2.11 on) says so in the ref's writable columns.
+      const writable = (config.refs[quotes] as { writable?: unknown } | undefined)?.writable;
+      refs = { quotes, lines: refOf(config.refs, tables["quote_lines"] ?? "quote_lines"), version: Array.isArray(writable) && writable.includes("legal_version") ? "legal_version" : null };
     }
     const quote = (await door.list(refs.quotes, { limit: 2 })).data.map(quoteOf).find((one) => one !== null) ?? null;
     if (quote === null) return { state: "gone" };
@@ -261,16 +275,19 @@ export function quoteLink(door: QuoteDoor | null, token: string, tables: Record<
       }
     },
 
-    async answer(quote, to, name) {
+    async answer(quote, to, name, version) {
       if (door === null || refs === null) return { ok: false, why: "unreachable" };
       const typed = (name ?? "").trim();
       if (to === "accepted" && typed === "") return { ok: false, why: "name" };
       let refused: unknown = null;
       try {
-        await door.update(refs.quotes, String(quote.id), to === "accepted" ? { status: "accepted", accepted_name: typed } : { status: "declined" });
+        const named = to === "accepted" && refs.version !== null && typeof version === "number" ? { [refs.version]: version } : {};
+        await door.update(refs.quotes, String(quote.id), to === "accepted" ? { status: "accepted", accepted_name: typed, ...named } : { status: "declined" });
       } catch (error) {
         refused = error;
       }
+      // Newer legal texts were published since the page read them: nothing was written; read them again and ask again.
+      if (codeOf(refused) === "LEGAL_VERSION_MOVED") return { ok: false, why: "moved" };
       // Whatever the reply was (or was not): what the server holds now is the answer.
       let now: Opened;
       try {

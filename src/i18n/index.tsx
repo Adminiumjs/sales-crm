@@ -33,8 +33,10 @@ import {
   type LocaleTag,
 } from "./locales.ts";
 import { MESSAGES, type MessageKey } from "./messages/index.ts";
+import { mountKey } from "../lib/mountKey.ts";
 
-const STORAGE_KEY = "sales-crm-locale";
+/** This install's own language key: two installs on one host never share what their readers chose (`lib/mountKey.ts`). */
+const STORAGE_KEY = mountKey("sales-crm-locale");
 
 /** CLDR cardinal categories, in the order translators write `|` variants. */
 const PLURAL_ORDER: Record<LocaleTag, Intl.LDMLPluralRule[]> = {

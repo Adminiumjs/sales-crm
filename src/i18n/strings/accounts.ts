@@ -176,6 +176,8 @@ export const accounts = {
     "acc.im.co.customer_no": "Customer number",
     "acc.im.note.contacts": "A contact is matched on nothing to begin with, so every line is a new contact unless you choose to match on the name. Each line names its company by the company’s number (on the company’s page) and says whether the person may be emailed.",
     "acc.im.note.optOut": "Rows brought in from a file carry no “offered a way to say no” mark, so they never count as existing customers.",
+    "acc.rec.co.private": "A private person, not a business",
+    "acc.rec.co.private.note": "Quotes to a private person warn the sender while Settings › Quote page has “Sells to consumers in the EU” off. The customer never sees this mark.",
   },
   "de-DE": {
     "acc.co.title": "Unternehmen",
@@ -345,6 +347,8 @@ export const accounts = {
     "acc.im.co.customer_no": "Kundennummer",
     "acc.im.note.contacts": "Ein Kontakt wird zunächst mit nichts abgeglichen: Jede Zeile ist ein neuer Kontakt, es sei denn, Sie wählen den Abgleich über den Namen. Jede Zeile nennt ihr Unternehmen mit dessen Nummer (auf der Seite des Unternehmens) und sagt, ob die Person E-Mails erhalten darf.",
     "acc.im.note.optOut": "Zeilen aus einer Datei tragen keine Markierung „Auf Widerspruch hingewiesen“ und zählen deshalb nie als Bestandskunden.",
+    "acc.rec.co.private": "Eine Privatperson, kein Unternehmen",
+    "acc.rec.co.private.note": "Angebote an eine Privatperson warnen den Absender, solange unter Einstellungen › Angebotsseite „Verkauft an Verbraucher in der EU“ aus ist. Der Kunde sieht diese Markierung nie.",
   },
   "fr-FR": {
     "acc.co.title": "Entreprises",
@@ -514,6 +518,8 @@ export const accounts = {
     "acc.im.co.customer_no": "Numéro client",
     "acc.im.note.contacts": "Au départ, un contact n’est rapproché de rien : chaque ligne est un nouveau contact, sauf si vous choisissez de rapprocher sur le nom. Chaque ligne désigne son entreprise par le numéro de celle-ci (sur la page de l’entreprise) et dit si la personne accepte les e-mails.",
     "acc.im.note.optOut": "Les lignes reprises d’un fichier ne portent pas la marque « Possibilité de refuser proposée » : elles ne comptent donc jamais comme clients existants.",
+    "acc.rec.co.private": "Un particulier, pas une entreprise",
+    "acc.rec.co.private.note": "Les devis à un particulier avertissent l’expéditeur tant que « Vend à des consommateurs dans l’UE » est désactivé dans Réglages › Page du devis. Le client ne voit jamais cette mention.",
   },
   "da-DK": {
     "acc.co.title": "Virksomheder",
@@ -683,6 +689,8 @@ export const accounts = {
     "acc.im.co.customer_no": "Kundenummer",
     "acc.im.note.contacts": "En kontakt sammenholdes ikke med noget til at begynde med: Hver linje er en ny kontakt, medmindre du vælger at sammenholde på navnet. Hver linje angiver sin virksomhed med virksomhedens nummer (på virksomhedens side) og siger, om personen må få e-mails.",
     "acc.im.note.optOut": "Rækker hentet fra en fil har ikke mærket „Tilbudt at sige nej“, så de tæller aldrig som eksisterende kunder.",
+    "acc.rec.co.private": "En privatperson, ikke en virksomhed",
+    "acc.rec.co.private.note": "Tilbud til en privatperson advarer afsenderen, så længe „Sælger til forbrugere i EU“ er slået fra under Indstillinger › Tilbudsside. Kunden ser aldrig denne markering.",
   },
   "cs-CZ": {
     "acc.co.title": "Firmy",
@@ -852,6 +860,8 @@ export const accounts = {
     "acc.im.co.customer_no": "Zákaznické číslo",
     "acc.im.note.contacts": "Kontakt se zpočátku s ničím neporovnává: každý řádek je nový kontakt, pokud nezvolíte porovnání podle jména. Každý řádek uvádí svou firmu jejím číslem (na stránce firmy) a říká, zda člověk smí dostávat e-maily.",
     "acc.im.note.optOut": "Řádky převzaté ze souboru nenesou značku „Nabídnuta možnost odmítnout“, a proto se nikdy nepočítají mezi stávající zákazníky.",
+    "acc.rec.co.private": "Soukromá osoba, ne firma",
+    "acc.rec.co.private.note": "Nabídky soukromé osobě upozorní odesílatele, dokud je v Nastavení › Stránka nabídky vypnuto „Prodává spotřebitelům v EU“. Zákazník toto označení nikdy neuvidí.",
   },
   "zh-CN": {
     "acc.co.title": "公司",
@@ -1021,6 +1031,8 @@ export const accounts = {
     "acc.im.co.customer_no": "客户编号",
     "acc.im.note.contacts": "联系人一开始不做比对：每一行都是一位新联系人，除非你选择按姓名比对。每行用公司的编号（见公司页面）指明所属公司，并说明是否可以发邮件。",
     "acc.im.note.optOut": "从文件导入的行不带“已告知可拒绝”标记，因此永远不算作现有客户。",
+    "acc.rec.co.private": "个人，而非企业",
+    "acc.rec.co.private.note": "在“设置 › 报价页面”中“向欧盟消费者销售”关闭期间，发给个人的报价会提醒发送人。客户永远看不到此标记。",
   },
   "zh-TW": {
     "acc.co.title": "公司",
@@ -1190,6 +1202,8 @@ export const accounts = {
     "acc.im.co.customer_no": "客戶編號",
     "acc.im.note.contacts": "聯絡人一開始不做比對：每一行都是一位新聯絡人，除非你選擇依姓名比對。每行以公司的編號（見公司頁面）指明所屬公司，並說明是否可寄電子郵件。",
     "acc.im.note.optOut": "從檔案匯入的列不帶「已告知可拒絕」標記，因此永遠不算作既有客戶。",
+    "acc.rec.co.private": "個人，而非企業",
+    "acc.rec.co.private.note": "在「設定 › 報價頁面」中「向歐盟消費者銷售」關閉期間，寄給個人的報價會提醒寄件人。客戶永遠看不到此標記。",
   },
   "ar-EG": {
     "acc.co.title": "الشركات",
@@ -1359,5 +1373,7 @@ export const accounts = {
     "acc.im.co.customer_no": "رقم العميل",
     "acc.im.note.contacts": "جهة الاتصال لا تُطابَق بشيء في البداية: كل سطر جهة اتصال جديدة، إلا إذا اخترت المطابقة بالاسم. يذكر كل سطر شركته برقمها (في صفحة الشركة) ويقول هل يُسمح بمراسلة الشخص.",
     "acc.im.note.optOut": "الصفوف المستوردة من ملف لا تحمل علامة «عُرض عليه الرفض»، لذا لا تُحتسب أبدًا من العملاء الحاليين.",
+    "acc.rec.co.private": "شخص عادي، وليس نشاطًا تجاريًا",
+    "acc.rec.co.private.note": "تُنبّه عروض الأسعار المرسلة إلى شخص عادي المُرسِلَ ما دام خيار «يبيع للمستهلكين في الاتحاد الأوروبي» متوقفًا في الإعدادات › صفحة عرض السعر. لا يرى العميل هذه العلامة أبدًا.",
   },
 } satisfies Record<LocaleTag, Record<string, string>>;

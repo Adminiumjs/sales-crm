@@ -22,6 +22,7 @@ import { useNav } from "../../shell/nav.tsx";
 import type { ScreenProps } from "../../shell/screens.tsx";
 import { useScreen } from "../team/data.ts";
 import { rightsOf } from "./parts.tsx";
+import { QuotePageSettings } from "./QuotePage.tsx";
 import { Selling } from "./Selling.tsx";
 import { Maps, Parts, Places, WorkingTime } from "./Tabs.tsx";
 import { CrewsTab } from "../jobs/CrewsTab.tsx";
@@ -40,6 +41,8 @@ const TABS = [
   { id: "inbox", path: "inbox", icon: "inbox", label: "nav.group.inbox" },
   // Who makes the aftercare calls, and how soon each thing of the part is due: with After the job.
   { id: "aftercare", path: "after-the-job", icon: "heart-handshake", label: "nav.group.aftercare" },
+  // What the customer's quote page shows of the business and how it looks, and the consumer switch: with Quotes.
+  { id: "page", path: "quote-page", icon: "layers", label: "aset.tab.page" },
 ] as const satisfies readonly { id: string; path: string; icon: string; label: MessageKey }[];
 type TabId = (typeof TABS)[number]["id"];
 
@@ -51,7 +54,8 @@ export function Settings({ rest }: ScreenProps) {
   const crewsOn = (session.part("jobs") || session.part("fleet")) && session.can("crews", "read");
   const aftercareOn = session.part("aftercare") && session.can("settings", "read");
   const inboxOn = session.part("inbox") && session.can("settings", "read");
-  const tabs = TABS.filter((one) => (one.id !== "crews" || crewsOn) && (one.id !== "aftercare" || aftercareOn) && (one.id !== "inbox" || inboxOn));
+  const pageOn = session.part("quotes") && session.can("settings", "read");
+  const tabs = TABS.filter((one) => (one.id !== "crews" || crewsOn) && (one.id !== "aftercare" || aftercareOn) && (one.id !== "inbox" || inboxOn) && (one.id !== "page" || pageOn));
   const asked = tabs.find((tab) => tab.path === (rest[0] ?? ""))?.id ?? "selling";
   // The sales manager has one tab, whatever address she types; the operations manager, who keeps the crews and writes no setting, the crews'.
   const tab: TabId = rights.readsAll ? asked : !session.can("settings", "update") && crewsOn ? "crews" : "selling";
@@ -92,6 +96,7 @@ export function Settings({ rest }: ScreenProps) {
       {tab === "crews" && <CrewsTab session={session} />}
       {tab === "inbox" && <InboxSettings session={session} rights={rights} />}
       {tab === "aftercare" && <AftercareSettings session={session} f={f} rights={rights} />}
+      {tab === "page" && <QuotePageSettings session={session} rights={rights} />}
     </div>
   );
 }

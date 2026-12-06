@@ -29,7 +29,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { LEGS, said, wholeServer, type Reply, type WholeServer } from './whole-server.helpers.js';
 
-vi.mock('../src/version.js', () => ({ APP_VERSION: '0.3.76' }));
+vi.mock('../src/version.js', () => ({ APP_VERSION: '0.3.91' }));
 
 const APP = process.env.CRM_APP ?? `${process.env.HOME}/Work/lanes/p67-app`;
 const manifest = () => JSON.parse(readFileSync(`${APP}/whole/manifest.json`, 'utf8')) as Record<string, unknown>;
@@ -49,6 +49,9 @@ const LEGAL: Record<string, unknown> = {
   showroom_emails: false, showroom_opens: '10:00', showroom_closes: '18:00', showroom_address: 'Unit 2, Aire Works, Leeds',
   // The brochure a website form's enquirer asks for: its link, the CRM admin's alone.
   brochure_link: 'https://meridian-workplace.com/brochure.pdf',
+  // The business the quote page names, the page's look and whether the business sells to consumers in the EU: the CRM admin's alone.
+  business_name: 'Meridian Workplace Ltd', business_address: 'Unit 2, Aire Works, Leeds LS10 1AB', tagline: 'Workplaces that work', logo: 'https://meridian-workplace.com/logo.png',
+  accent: '#1f5f8b', accent_dark: '#7fb2d9', look: 'ledger', sells_eu: true,
 };
 /** The settings that name a person: the aftercare calls' and the brochure follow-ups'. */
 const PEOPLE = ['aftercare_owner_id', 'brochure_follow_up_owner_id'];
@@ -80,10 +83,12 @@ for (const [dialect, reachable] of LEGS) {
     /** A json value as an object on every engine. */
     const json = (value: unknown): Record<string, unknown> | null => (value === null || value === undefined ? null : ((typeof value === 'string' ? JSON.parse(value) : value) as Record<string, unknown>));
     const yes = (value: unknown): boolean => value === true || value === 1 || value === '1';
+    /** Every column of the row anybody writes: not the key, and not one Adminium works out (whether the consumer parts show). */
     const columns = (): string[] =>
-      (manifest()['requiredSchema'] as { tables: { ref: string; columns: { ref: string }[] }[] }).tables
+      (manifest()['requiredSchema'] as { tables: { ref: string; columns: { ref: string; rules?: { formula?: unknown } }[] }[] }).tables
         .find((table) => table.ref === 'settings')!
-        .columns.map((column) => column.ref)
+        .columns.filter((column) => column.rules?.formula === undefined)
+        .map((column) => column.ref)
         .filter((ref) => ref !== 'id');
 
     beforeAll(async () => {

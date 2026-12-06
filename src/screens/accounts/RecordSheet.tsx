@@ -159,6 +159,9 @@ function Sheet({ rec, data, onClose, onSaved, onEdit, onBack }: { rec: Rec; data
   const [companyId, setCompanyId] = useState<number | null>(() => (rec.kind !== "contact" ? null : row !== null ? Number(row["company_id"]) : (rec.mode === "add" ? rec.companyId : undefined) ?? null));
   // A new contact starts at "may not be emailed": somebody ticks it once she has said yes.
   const [mayEmail, setMayEmail] = useState<boolean>(() => (row === null ? false : row["may_email"] === true));
+  /** A company that is a private person, not a business (Q18): its quotes warn the sender while the consumer parts are off. An install without the column never shows it. */
+  const [privatePerson, setPrivatePerson] = useState<boolean>(() => row !== null && (row["private_person"] === true || row["private_person"] === 1));
+  const knowsPrivate = row === null || Object.hasOwn(row, "private_person");
   // "They said no" at the line under the address: kept until the save, then the saved row's address goes on the do-not-email list.
   const [refused, setRefused] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -314,6 +317,8 @@ function Sheet({ rec, data, onClose, onSaved, onEdit, onBack }: { rec: Rec; data
         values[column] = typed === "" ? null : typed.toUpperCase();
       } else values[column] = typed === "" && column !== "name" ? null : typed;
     }
+    // Sent on a new company only when ticked (the column's default is no), and on a change only where the install keeps it.
+    if (isCompany && knowsPrivate && (!adding || privatePerson)) values["private_person"] = privatePerson;
     if (!isCompany) {
       if (companyId === null) return setError(t("acc.rec.error.company"));
       values["company_id"] = companyId;
@@ -416,6 +421,19 @@ function Sheet({ rec, data, onClose, onSaved, onEdit, onBack }: { rec: Rec; data
           </div>
         ))}
 
+        {isCompany && knowsPrivate && (
+          <div className="crm-next">
+            <button type="button" role="switch" aria-checked={privatePerson} aria-describedby="crm-rec-private-note" className="crm-switch mr-gi" onClick={() => setPrivatePerson((was) => !was)} data-field="private_person">
+              <span className="crm-switch-track">
+                <span className="crm-switch-knob" />
+              </span>
+              {t("acc.rec.co.private")}
+            </button>
+            <p className="crm-field-note" id="crm-rec-private-note">
+              {t("acc.rec.co.private.note")}
+            </p>
+          </div>
+        )}
         {!isCompany && (
           <>
             <div className="crm-label" id="crm-rec-co">

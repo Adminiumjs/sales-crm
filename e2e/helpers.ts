@@ -277,7 +277,7 @@ export async function inArabic(person: APIRequestContext, run: () => Promise<voi
 /**
  * Let a person's minute run out. The server counts each person's requests by the minute (300), every sample person is signed in once and reused, and a run of heavy screens as one person can spend the lot: the next spec as that person would then be made to wait by the server, past its own patience. Called between such runs, not inside one.
  */
-export const minuteOut = (): Promise<void> => new Promise((done) => setTimeout(done, 45_000));
+export const minuteOut = (): Promise<void> => ((readState()?.rateScale ?? 1) > 1 ? Promise.resolve() : new Promise((done) => setTimeout(done, 45_000)));
 
 /**
  * Open every group of the menu. A long menu (a manager's, the CRM admin's) starts with its lower groups folded, so a spec

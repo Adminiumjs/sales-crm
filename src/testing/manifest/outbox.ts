@@ -159,6 +159,15 @@ const producerBase = {
   optIn: z.literal(true).optional(),
   /** Written `held`: sent only once someone approves it. */
   hold: z.literal(true).optional(),
+  /**
+   * The most messages of this kind one install sends in a day, on the
+   * venue's clock (a receipt anyone may ask for by typing an address). Past
+   * it the message is still written, `held` with the sentence "Not sent: the
+   * daily limit is reached", and goes only once someone releases it (held →
+   * queued). What the visitor is answered does not change. The outbox's
+   * status column offers `held`. From Adminium 0.3.86.
+   */
+  dailyCap: z.number().int().min(1).max(10_000).optional(),
   /** When it comes due: days after a date of the source row, at a time of day on the venue's clock (09:00 by default). */
   due: z
     .object({
@@ -383,6 +392,8 @@ export const outboxSchema = z
         /** When `onSent`'s change was made, or why it was refused. */
         effectAt: refSchema.optional(),
         effectError: refSchema.optional(),
+        /** When the mail relay accepted this message: stamped by Adminium, and emptied again if the mail bounces. */
+        relayAcceptedAt: refSchema.optional(),
         /** A text column (at least 43 characters) Adminium fills with the digest of a producer's `repeatBy` value. */
         repeatKey: refSchema.optional(),
         /** A text column (unbounded, or at least 1000 characters) Adminium fills with a producer's `was` columns, as they were. */
@@ -502,7 +513,7 @@ export const outboxSchema = z
       .object({
         kinds: z.array(z.string().min(1).max(40)).min(1).max(8),
         link: z.string().min(1).max(40),
-        page: z.string().max(200).regex(/^\/(?:[A-Za-z0-9._~-]+\/?)*$/, 'a path on the app\'s customer side, such as "/review": no query, no fragment'),
+        page: z.string().max(200).regex(/^\/(?:[A-Za-z0-9._~-]+\/)*[A-Za-z0-9._~-]*$/, 'a path on the app\'s customer side, such as "/review": no query, no fragment'),
       })
       .strict()
       .optional(),
@@ -635,6 +646,14 @@ export const emailTemplateSchema = z
     attachments: z.array(emailTemplateAttachmentSchema).min(1).max(EMAIL_ATTACHMENTS_MAX).optional(),
     /** The variables it reads, for the editor's list. */
     vars: z.array(templateVariableSchema).max(60).optional(),
+    /**
+     * Blocks (by `id`) every copy of the mail carries, whoever edited it: the
+     * legal lines a confirmation owes its customer. A copy an operator edited
+     * that leaves one out, or changes what it reads, is sent with the app's
+     * own block added at the end, in the copy's language. Each id names a
+     * block of every language. From Adminium 0.3.86.
+     */
+    mustCarry: z.array(z.string().min(1).max(60)).min(1).max(20).optional(),
     /** The template in each language it ships, US English always among them. */
     locales: z
       .record(bcp47TagSchema, emailContentSchema)
@@ -642,6 +661,18 @@ export const emailTemplateSchema = z
   })
   .strict();
 export type EmailTemplate = z.infer<typeof emailTemplateSchema>;
+
+/** Everything wrong with a template's `mustCarry`: each id names a block of every language, once. */
+export function mustCarryIssues(template: Pick<EmailTemplate, 'mustCarry' | 'locales'>, path: (string | number)[]): ReferenceIssue[] {
+  const out: ReferenceIssue[] = [];
+  (template.mustCarry ?? []).forEach((id, i) => {
+    if ((template.mustCarry ?? []).indexOf(id) !== i) out.push({ path: [...path, 'mustCarry', i], message: `"${id}" is named twice` });
+    for (const [locale, content] of Object.entries(template.locales)) {
+      if (!content.blocks.some((block) => block.id === id)) out.push({ path: [...path, 'mustCarry', i], message: `the ${locale} mail has no block "${id}"` });
+    }
+  });
+  return out;
+}
 
 /** The column rules that decide a value on the server (see `columnRulesSchema`). */
 const DECIDING_RULES = ['copy', 'default', 'sequence', 'format', 'code', 'rollup', 'formula', 'stamp', 'perNight'] as const;
@@ -680,6 +711,7 @@ export const OUTBOX_WRITTEN = {
   approvedBy: [...DECIDING_RULES, ...REFUSING_RULES],
   effectAt: [...DECIDING_RULES, ...REFUSING_RULES],
   effectError: [...DECIDING_RULES, ...REFUSING_RULES],
+  relayAcceptedAt: [...DECIDING_RULES, ...REFUSING_RULES],
   repeatKey: [...DECIDING_RULES, ...REFUSING_RULES],
   was: [...DECIDING_RULES, ...REFUSING_RULES],
   textReason: [...DECIDING_RULES, ...REFUSING_RULES],
@@ -850,6 +882,7 @@ export function outboxIssues(
     if (ref !== undefined) col(box.table, ref, name === 'skipReason' ? ['text', 'enum'] : ['text'], at('columns', name), 'a text column');
   }
   if (box.columns.effectAt !== undefined) col(box.table, box.columns.effectAt, ['timestamptz'], at('columns', 'effectAt'), 'a timestamptz');
+  if (box.columns.relayAcceptedAt !== undefined) col(box.table, box.columns.relayAcceptedAt, ['timestamptz'], at('columns', 'relayAcceptedAt'), 'a timestamptz');
   if (box.columns.repeatKey !== undefined) {
     const found = col(box.table, box.columns.repeatKey, ['text'], at('columns', 'repeatKey'), 'a text column');
     if (found !== undefined && found.maxLength !== undefined && found.maxLength < REPEAT_KEY_LENGTH) {
@@ -913,6 +946,10 @@ export function outboxIssues(
   const holds = (box.producers ?? []).some((producer) => producer.hold === true);
   if (holds && status !== undefined && !(status.enum ?? []).includes(OUTBOX_HELD)) {
     out.push({ path: at('columns', 'status'), message: `a producer holds its messages, so "${box.table}.${status.ref}" offers "${OUTBOX_HELD}"` });
+  }
+  const capped = (box.producers ?? []).some((producer) => producer.dailyCap !== undefined);
+  if (capped && status !== undefined && !(status.enum ?? []).includes(OUTBOX_HELD)) {
+    out.push({ path: at('columns', 'status'), message: `a producer's messages past its daily cap wait to be released, so "${box.table}.${status.ref}" offers "${OUTBOX_HELD}"` });
   }
   if (holds && box.columns.due === undefined) {
     out.push({ path: at('columns'), message: 'a held message waits for its due moment: name the outbox\'s due column' });

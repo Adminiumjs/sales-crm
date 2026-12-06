@@ -23,7 +23,7 @@ const root = createRoot(container);
  * none of the staff screens, and the staff side none of the customer's page.
  */
 if (SURFACE_SIDE === "customer") {
-  void Promise.all([import("./styles/customer.css"), import("./customer/CustomerApp.tsx")]).then(([, { default: CustomerApp }]) => {
+  void import("./customer/CustomerApp.tsx").then(({ default: CustomerApp }) => {
     root.render(
       <StrictMode>
         <CustomerApp />

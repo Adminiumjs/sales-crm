@@ -12,6 +12,10 @@
 #   e2e      `e2e/*.e2e.ts`: the staff side in a real browser on a real server
 #            (`e2e/stand.mjs`), on SQLite. The other two engines are walked at
 #            a release's gate, not on every push.
+#   upgrade  `proofs/crm-upgrade.mjs` (its own job): the released 0.2.4 on the
+#            built Adminium it ran on, that Adminium stopped and the pinned one
+#            started on the same data, then the CRM updated to this build, on
+#            SQLite, Postgres and MySQL.
 #
 # The engine is the released tag the manifest asks for at least.
 
@@ -24,10 +28,12 @@ on:
   workflow_dispatch:
 
 env:
-  ADMINIUM_REF: v0.3.76
+  ADMINIUM_REF: v0.3.91
   ADD_ONS_REF: v1.0.37
   # The add-ons an install of the released CRM had, for the update proof.
   ADD_ONS_BEFORE_REF: v1.0.14
+  # The Adminium the released 0.2.4 ran on, for the two-engine upgrade proof (`proofs/crm-upgrade.mjs`).
+  ADMINIUM_FROM_REF: v0.3.42
 
 jobs:
   contract:
@@ -59,6 +65,12 @@ jobs:
         with:
           # The update proof reads the released CRM from its tags.
           fetch-depth: 0
+
+      # The pin is the floor: a change that raises one and not the other fails here, before anything is built.
+      - name: The Adminium pin is the manifest's floor
+        run: |
+          floor=$(node -p "require('./manifest.json').compatibility.minAdminiumVersion")
+          test "$floor" = "${ADMINIUM_REF#v}" || { echo "manifest.json floors on $floor, the contract pins $ADMINIUM_REF" >&2; exit 1; }
 
       - name: Set up Node 22
         uses: actions/setup-node@v4
@@ -132,6 +144,14 @@ jobs:
           ADD_ONS_REPO: ${{ runner.temp }}/add-ons
         run: npm run e2e
 
+      # The run above is on a stand that widens every request limit (ADMINIUM_RATE_LIMIT_SCALE, 50): this one starts a
+      # stand that keeps the product's own, and proves them (e2e/limits.e2e.ts).
+      - name: The product's own limits, on a stand that keeps them
+        env:
+          ADMINIUM_REPO: ${{ runner.temp }}/adminium-product
+          ADD_ONS_REPO: ${{ runner.temp }}/add-ons
+        run: npm run e2e:limits
+
       - name: Keep what a failed browser run saw
         if: failure()
         uses: actions/upload-artifact@v4
@@ -142,3 +162,91 @@ jobs:
           # The folder's name begins with a dot, which upload-artifact v4 leaves out unless told.
           include-hidden-files: true
           if-no-files-found: ignore
+
+  upgrade:
+    name: the released CRM through Adminium's upgrade, then updated
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # The released CRM is read from its tag.
+          fetch-depth: 0
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check out Adminium, as pinned
+        uses: actions/checkout@v4
+        with:
+          repository: MoSofi/Adminium
+          ref: ${{ env.ADMINIUM_REF }}
+          path: .adminium-product
+
+      - name: Check out the Adminium the released CRM ran on
+        uses: actions/checkout@v4
+        with:
+          repository: MoSofi/Adminium
+          ref: ${{ env.ADMINIUM_FROM_REF }}
+          path: .adminium-from
+
+      - name: Check out the add-ons as the released CRM had them
+        uses: actions/checkout@v4
+        with:
+          repository: Adminiumjs/add-ons
+          ref: ${{ env.ADD_ONS_BEFORE_REF }}
+          path: .add-ons-before
+
+      - name: Build both Adminiums (the server and the dashboard)
+        run: |
+          corepack enable
+          for checkout in .adminium-product .adminium-from; do
+            (cd "$checkout" && pnpm install --frozen-lockfile && pnpm turbo run build --filter="@adminium/e2e...")
+          done
+
+      - name: Build the add-ons
+        run: |
+          cd .add-ons-before
+          npm ci
+          npm run build -w packages/invoices -w packages/inventory
+
+      - name: Move the checkouts out of the workspace
+        run: |
+          mv "$GITHUB_WORKSPACE/.adminium-product" "$RUNNER_TEMP/adminium-product"
+          mv "$GITHUB_WORKSPACE/.adminium-from" "$RUNNER_TEMP/adminium-from"
+          mv "$GITHUB_WORKSPACE/.add-ons-before" "$RUNNER_TEMP/add-ons-before"
+
+      - name: The upgrade, on three engines
+        env:
+          ADMINIUM_REPO: ${{ runner.temp }}/adminium-product
+          CRM_FROM_ADMINIUM: ${{ runner.temp }}/adminium-from
+          CRM_ADD_ONS_BEFORE: ${{ runner.temp }}/add-ons-before
+          TEST_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
+          TEST_MYSQL_URL: mysql://root@127.0.0.1:3306
+        run: node proofs/crm-upgrade.mjs

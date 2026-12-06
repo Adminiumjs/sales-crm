@@ -53,6 +53,7 @@ test("the company sheet asks for the three under the website; a change sends onl
   // Nobody's yet: a rep may change it.
   await page.getByRole("button", { name: "Edit company" }).click();
   const sheet = page.getByRole("dialog", { name: KESTREL });
+  await expect(sheet.getByLabel("Company number")).toBeVisible();
   const labels = await sheet.locator(".crm-acc-rec-field .crm-label").allTextContents();
   expect(labels.slice(labels.indexOf("Website"))).toEqual(["Website", "Phone", "Company number", "About"]);
   await expect(sheet.getByLabel("Company number")).toHaveValue("98000412");

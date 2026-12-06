@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Sales CRM — an open-source sales-workspace example app for Adminium.",
+  "description": "Sales CRM \u2014 an open-source sales-workspace example app for Adminium.",
   "license": "AGPL-3.0-only",
   "scripts": {
     "dev": "vite",
@@ -16,6 +16,10 @@
     "build:surface": "npm run build:surface:staff && npm run build:surface:customer",
     "dev:hosted": "VITE_ADMINIUM_SURFACE_SIDE=staff vite",
     "e2e": "npm run build:surface && playwright test",
+    "e2e:limits": "CRM_STAND_RATE_SCALE=1 playwright test limits",
+    "build:visual": "vite build --config e2e/visual/vite.config.ts",
+    "visual": "playwright test -c e2e/visual/playwright.config.ts",
+    "visual:update": "playwright test -c e2e/visual/playwright.config.ts --update-snapshots=all",
     "stand:up": "npm run build:surface && node e2e/stand.mjs up",
     "stand:down": "node e2e/stand.mjs down",
     "proofs": "node scripts/run-proofs.mjs",
@@ -23,7 +27,9 @@
     "stage:check": "node scripts/stage-manifest.mjs --check"
   },
   "dependencies": {
-    "@adminiumjs/public-client": "^0.3.76",
+    "@adminiumjs/legal-kit": "^0.3.91",
+    "@adminiumjs/public-client": "^0.3.91",
+    "@adminiumjs/skin-kit": "^0.3.91",
     "lucide-react": "^0.462.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

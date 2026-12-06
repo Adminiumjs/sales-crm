@@ -62,6 +62,32 @@ interface QuoteData {
   pay: { rows: QuotePayment[]; panel: Panel | null };
 }
 
+const isOn = (value: unknown): boolean => value === true || value === 1 || value === "1";
+
+/**
+ * Whether the quote's company is marked as a private person while the business's consumer parts are off (Q18): the
+ * sender is warned, as the customer's page will then show no withdrawal information and no "Cancel a contract". Read
+ * apart from the quote, so an install still on an older version (no such column) shows nothing and loses nothing.
+ */
+function usePrivateNoSwitch(session: StaffSession, companyId: unknown): boolean {
+  const [warn, setWarn] = useState(false);
+  useEffect(() => {
+    if (typeof companyId !== "number" || !session.can("companies", "read") || !session.can("settings", "read")) return;
+    let live = true;
+    void Promise.all([
+      session.list<Record<string, unknown>>("companies", { select: ["id", "private_person"], where: { column: "id", op: "eq", value: companyId }, limit: 1 }),
+      session.list<Record<string, unknown>>("settings", { select: ["id", "sells_eu"], limit: 1 }),
+    ]).then(
+      ([company, settings]) => live && setWarn(isOn(company.rows[0]?.["private_person"]) && !isOn(settings.rows[0]?.["sells_eu"])),
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [session, companyId]);
+  return warn;
+}
+
 /** What does not change with a save: the price list and the two settings a quote reads. Asked once per page. */
 async function readFixed(session: StaffSession): Promise<{ prices: Price[]; validDays: number; warnDays: number }> {
   const [prices, settings] = await Promise.all([
@@ -408,6 +434,19 @@ export function QuotePage({ id }: { id: string }) {
 
                   {quote.id === key ? <QuotePayments session={session} quote={quote} rows={data.pay.rows} panel={data.pay.panel} f={f} when={(at) => (at === null ? "" : f.dayShort(new Date(at)))} after={again} /> : null}
 
+                  {Object.hasOwn(quote, "made_to_spec") && (
+                    <div className="crm-next" data-field="made_to_spec">
+                      <button type="button" role="switch" aria-checked={isOn(quote["made_to_spec"])} aria-describedby="crm-quote-spec-note" className="crm-switch mr-gi" disabled={!edit || busy} onClick={() => void save(() => toasts.say(session.update("quotes", quote.id, { made_to_spec: !isOn(quote["made_to_spec"]) }), () => t("quote.toast.spec")))}>
+                        <span className="crm-switch-track">
+                          <span className="crm-switch-knob" />
+                        </span>
+                        {t("quote.spec")}
+                      </button>
+                      <p className="crm-field-note" id="crm-quote-spec-note">
+                        {t("quote.spec.note")}
+                      </p>
+                    </div>
+                  )}
                   <div className="crm-label" id="crm-quote-notes">{t("quote.notes")}</div>
                   {edit ? (
                     <textarea key={`notes:${String(quote.id)}:${quote.notes ?? ""}`} className="crm-input crm-textarea mr-fld" aria-labelledby="crm-quote-notes" defaultValue={quote.notes ?? ""} maxLength={2000} placeholder={t("quote.notes.hint")} onBlur={(event) => void saveNotes(event.target.value.trim())} />
@@ -491,6 +530,7 @@ export function QuotePage({ id }: { id: string }) {
                         <p className="crm-side-note crm-mono" data-testid="quote-goes-to">{t("quote.send.goesTo", { address: quote.to_email })}</p>
                       )}
                       {!linesOk && <p className="crm-side-check">{t("quote.linesCheck")}</p>}
+                      <PrivateNote session={session} companyId={data.deal?.["company_id"]} company={quote.company} />
                       <button type="button" className="crm-btn crm-btn-primary crm-btn-44 mr-btn" disabled={busy || !linesOk || contact === null} onClick={() => void send()}>
                         <Icon name="send" />
                         {contact === null ? t("quote.send") : t("quote.send.to", { name: contact })}
@@ -528,6 +568,7 @@ export function QuotePage({ id }: { id: string }) {
                       <label className="crm-label" htmlFor="crm-quote-why">{t("quote.ask.why")}</label>
                       <textarea id="crm-quote-why" className="crm-input crm-textarea mr-fld" value={reason} maxLength={600} disabled={busy} placeholder={t("quote.ask.hint")} onChange={(event) => setReason(event.target.value)} />
                       {!linesOk && <p className="crm-side-check">{t("quote.linesCheck")}</p>}
+                      <PrivateNote session={session} companyId={data.deal?.["company_id"]} company={quote.company} />
                       <button type="button" className="crm-btn crm-btn-primary crm-btn-44 mr-btn" disabled={busy || !linesOk || reason.trim() === ""} onClick={() => void ask()}>
                         <Icon name="stamp" />
                         {t("quote.ask")}
@@ -555,5 +596,17 @@ export function QuotePage({ id }: { id: string }) {
         }}
       </Loaded>
     </div>
+  );
+}
+
+/** The send panel's line for a private person's quote while the consumer parts are off. */
+function PrivateNote({ session, companyId, company }: { session: StaffSession; companyId: unknown; company: string | null }) {
+  const t = useT();
+  const warn = usePrivateNoSwitch(session, companyId);
+  if (!warn) return null;
+  return (
+    <p className="crm-side-check" role="note" data-testid="quote-private-note">
+      {t("quote.send.private", { company: company ?? "" })}
+    </p>
   );
 }
