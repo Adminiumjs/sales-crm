@@ -35,14 +35,14 @@ const TABS = [
   { id: "places", path: "places", icon: "map-pin", label: "aset.tab.places" },
   { id: "maps", path: "maps", icon: "map", label: "aset.tab.maps" },
   { id: "parts", path: "parts", icon: "blocks", label: "aset.tab.parts" },
-  // What the customer's quote page shows of the business and how it looks, and the consumer switch: with Quotes.
-  { id: "page", path: "quote-page", icon: "layers", label: "aset.tab.page" },
   // The crews, their people and days: with Jobs on site or Vehicles and crew, a later stage's parts.
   { id: "crews", path: "crews", icon: "users", label: "jb.tab.crews" },
   // The brochure a website form's enquirer asks for, and who rings them while nobody has claimed the enquiry: with the Inbox.
   { id: "inbox", path: "inbox", icon: "inbox", label: "nav.group.inbox" },
   // Who makes the aftercare calls, and how soon each thing of the part is due: with After the job.
   { id: "aftercare", path: "after-the-job", icon: "heart-handshake", label: "nav.group.aftercare" },
+  // What the customer's quote page shows of the business and how it looks, and the consumer switch: with Quotes.
+  { id: "page", path: "quote-page", icon: "layers", label: "aset.tab.page" },
 ] as const satisfies readonly { id: string; path: string; icon: string; label: MessageKey }[];
 type TabId = (typeof TABS)[number]["id"];
 

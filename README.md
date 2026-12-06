@@ -7,7 +7,7 @@ and its own language: the install's currency, the business's time zone and worki
 person's language as they chose it in Adminium.
 
 It runs inside Adminium: its screens read and write through the signed-in person's own session,
-so every figure on them is what the server answers that person. It needs Adminium 0.3.66 or newer.
+so every figure on them is what the server answers that person. It needs Adminium 0.3.91 or newer.
 
 ## What installs
 
@@ -210,6 +210,30 @@ mail mode the people are `<name>@crm.stand` and the sample's addresses end `.sta
 The tests check the manifest against Adminium's own validator, a copy of which is in
 `src/testing/manifest/`; `node scripts/sync-manifest-validator.mjs` takes a fresh copy from
 `ADMINIUM_REPO`.
+
+## Updating to 0.2.11
+
+0.2.11 needs Adminium 0.3.91. The update asks nothing, and every row is kept as it was; the customer's quote page
+looks as it did until the business writes its legal texts or picks a look:
+
+- **Legal texts in Adminium.** The legal notice, privacy notice, terms and withdrawal information are written and
+  published in Studio › Legal texts, per install, as numbered versions. The quote page names the seller (the business
+  and its address, from Studio, else Settings › Quote page) under its header, links the pages written in a band at its
+  foot, and opens each at `legal/<page>`. Settings › Quote page lists the texts still needed.
+- **Accept and pay.** The press that accepts a quote is Adminium's locked contract button with the law's words ("Accept
+  and pay" / "Angebot zahlungspflichtig annehmen"), for every customer. The typed name, its hint and Decline stay.
+  "Before you accept, read" links the terms and privacy notice, and "How your contract is made" says the steps. A quote
+  keeps the legal texts version it was accepted under.
+- **Selling to consumers in the EU** (Settings › Quote page), off as shipped. On: the withdrawal information with the
+  EU's model form, the legal guarantee, "Cancel a contract" on every customer page (with a receipt by e-mail and a
+  Cancellations page for the CRM admin and the sales manager), and the acceptance e-mail carries the terms, the
+  withdrawal information and the model form. A quote can be marked as made to the customer's specification (no right
+  of withdrawal); a company can be marked as a private person, and its quotes warn the sender while the switch is off.
+- **Looks.** Settings › Quote page picks the page's look (the app's own, Editorial or Ledger), a line under the name,
+  a logo and an accent per theme (held so its words stay readable), previewed in a new tab before saving. A business's
+  own skin package (skin contract 1.1) can draw the page's header and footer; `skins/fernlight/` is a sample.
+- **The surface's gate.** A customer surface switched off, or open to signed-in or invited customers only, says so;
+  the legal pages and "Cancel a contract" stay open.
 
 ## Updating to 0.2.10
 
