@@ -3,8 +3,8 @@
 # Sales CRM's own contract check, beside `ci.yml` (the fleet's synced workflow:
 # build, the unit suite, the manifest; never hand-edited).
 #
-# Two things run here against a BUILT Adminium, with the add-ons the manifest
-# names beside it:
+# Three things run here against a BUILT Adminium, with the add-ons the manifest
+# names beside it, each on its own runner at once:
 #
 #   proofs   `proofs/*.test.ts`: the app installed with its sample on SQLite,
 #            Postgres and MySQL, and tried signed in as each of the sample's
@@ -37,9 +37,15 @@ env:
 
 jobs:
   contract:
-    name: proofs on three engines, the staff side in a browser
+    # Two parts at once, each on its own runner (about an hour each; run one after the other they came near the limit):
+    # the proofs on three engines, and the staff side in a browser on SQLite with the limits spec after it.
+    name: ${{ matrix.part == 'proofs' && 'proofs on three engines' || 'the staff side in a browser' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [proofs, browser]
 
     services:
       postgres:
@@ -127,6 +133,7 @@ jobs:
           mv "$GITHUB_WORKSPACE/.add-ons-before" "$RUNNER_TEMP/add-ons-before"
 
       - name: The proofs, on three engines
+        if: matrix.part == 'proofs'
         env:
           ADMINIUM_REPO: ${{ runner.temp }}/adminium-product
           ADD_ONS_REPO: ${{ runner.temp }}/add-ons
@@ -136,9 +143,11 @@ jobs:
         run: npm run proofs
 
       - name: Install the browser
+        if: matrix.part == 'browser'
         run: npx playwright install --with-deps chromium
 
       - name: The staff side in a browser, on a real server
+        if: matrix.part == 'browser'
         env:
           ADMINIUM_REPO: ${{ runner.temp }}/adminium-product
           ADD_ONS_REPO: ${{ runner.temp }}/add-ons
@@ -147,13 +156,14 @@ jobs:
       # The run above is on a stand that widens every request limit (ADMINIUM_RATE_LIMIT_SCALE, 50): this one starts a
       # stand that keeps the product's own, and proves them (e2e/limits.e2e.ts).
       - name: The product's own limits, on a stand that keeps them
+        if: matrix.part == 'browser'
         env:
           ADMINIUM_REPO: ${{ runner.temp }}/adminium-product
           ADD_ONS_REPO: ${{ runner.temp }}/add-ons
         run: npm run e2e:limits
 
       - name: Keep what a failed browser run saw
-        if: failure()
+        if: failure() && matrix.part == 'browser'
         uses: actions/upload-artifact@v4
         with:
           name: e2e-results

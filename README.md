@@ -213,7 +213,9 @@ The tests check the manifest against Adminium's own validator, a copy of which i
 
 ## Updating to 0.2.11
 
-0.2.11 needs Adminium 0.3.91. The update asks nothing, and every row is kept as it was; the customer's quote page
+0.2.11 needs Adminium 0.3.91. The update asks the owner to allow two things: the CRM admin's right to write and
+publish the legal texts, and the quote link's wider read (the page's look, the consumer switch and "Cancel a
+contract"). Every row is kept as it was, "Sells to consumers in the EU" arrives off, and the customer's quote page
 looks as it did until the business writes its legal texts or picks a look:
 
 - **Legal texts in Adminium.** The legal notice, privacy notice, terms and withdrawal information are written and
@@ -223,7 +225,7 @@ looks as it did until the business writes its legal texts or picks a look:
 - **Accept and pay.** The press that accepts a quote is Adminium's locked contract button with the law's words ("Accept
   and pay" / "Angebot zahlungspflichtig annehmen"), for every customer. The typed name, its hint and Decline stay.
   "Before you accept, read" links the terms and privacy notice, and "How your contract is made" says the steps. A quote
-  keeps the legal texts version it was accepted under.
+  keeps the number of the legal texts version its page showed when it was accepted.
 - **Selling to consumers in the EU** (Settings › Quote page), off as shipped. On: the withdrawal information with the
   EU's model form, the legal guarantee, "Cancel a contract" on every customer page (with a receipt by e-mail and a
   Cancellations page for the CRM admin and the sales manager), and the acceptance e-mail carries the terms, the
