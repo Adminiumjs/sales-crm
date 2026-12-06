@@ -1,17 +1,29 @@
 /**
- * THE UPDATE FROM A RELEASE: a real install of the RELEASED 0.2.0 … 0.2.9, holding the sample and rows typed since by
- * the people who type them, updated to 0.2.10 (the whole app), on SQLite, Postgres and MySQL.
+ * THE UPDATE FROM A RELEASE: a real install of the RELEASED 0.2.0 … 0.2.10, holding the sample and rows typed since by
+ * the people who type them, updated to 0.2.11 (the whole app), on SQLite, Postgres and MySQL.
  *
- * Each release is read from its git tag (`v0.2.0` … `v0.2.7`): the manifest and the `seeds/` the package shipped, as
+ * Each release is read from its git tag (`v0.2.0` … `v0.2.10`): the manifest and the `seeds/` the package shipped, as
  * the release put them in its file. Before a release is tagged, `CRM_RELEASE_REFS` names the commit that holds it
- * (`0.2.6=<commit>`). The add-ons are what an install had then (`CRM_ADD_ONS_BEFORE`, built: Invoices and
- * Inventory, no Forms) and what the next add-ons release brings (`ADD_ONS_REPO`, built; its version is taken one up
- * when it still says the one installed), Forms among them, installed after the CRM's update.
+ * (`0.2.6=<commit>`); `CRM_UPDATE_FROM=0.2.9,0.2.10` narrows a run to those releases. The add-ons are what an install
+ * had then (`CRM_ADD_ONS_BEFORE`, built: Invoices and Inventory, no Forms) and what the next add-ons release brings
+ * (`ADD_ONS_REPO`, built; its version is taken one up when it still says the one installed), Forms among them,
+ * installed after the CRM's update.
+ *
+ * Legal texts, the consumer switch and "Cancel a contract" (0.2.11, on Adminium 0.3.91): Settings gains the business the
+ * quote page names, the page's look and "Sells to consumers in the EU" (`sells_eu`, off) with what follows from it
+ * (`eu_on`, empty while off); a quote gains "made to the customer's specification" (off) and the number of the legal
+ * texts version its customer's page showed on the accept (empty on every quote there before); a company gains "a
+ * private person" (off); the outbox gains its cancellation; the new `withdrawals` table arrives empty. From every
+ * release the update asks the owner for two things before anything moves: the CRM admin's right to write and publish
+ * the legal texts (`legal:@:edit`; `ROLE_GRANTS_ADDED`), and the quote link's wider entry (it shows whether a quote is
+ * made to the customer's specification; `PUBLIC_WIDER`). The owner also allows the
+ * public access the version adds (`publicAccess`): the default key's two entries open on every surface, the
+ * cancellation's door and the read of the page's look. No grant of an add-on's table, part or rule changes.
  *
  * Texts from a deal (0.2.10, on Adminium 0.3.76): an activity of the kind `text`, the roles that log calls may text from
  * a deal (`texts:@:reply`, the account manager reads, `texts:@:read`), the people's phone columns, and the website form's
  * box for texts: enquiries gain `text_ok`, empty on every enquiry there before (nobody was asked). No grant of an add-on's
- * table, part or rule changes: the update from 0.2.9 asks nothing, and from 0.2.8 nothing either.
+ * table, part or rule changes.
  *
  * A company's details for Lead finder (0.2.9, on Adminium 0.3.66): companies gain a number in the register, a phone and
  * a few words about them, and the companies entry says where a found company's details go (the `lead` word). Every
@@ -58,7 +70,8 @@
  *     parts and rules off and on;
  *  3. the add-ons update to their next version, every row kept (were the installed Inventory one that does not copy an
  *     order's expected day, a delivery begun before it would NOT take it: a known engine gap, held by an `it.fails`);
- *  4. the CRM update is refused, naming each grant of an add-on's table it widens, and goes when the owner allows it;
+ *  4. the CRM update is refused, naming each grant of an add-on's table it widens, each new right of a role and each
+ *     wider public entry, and goes when the owner allows them;
  *  5. after it: every table that was there holds exactly the rows it held, each column it had as it was; the parts and
  *     the rules keep their switches (the parts it lacked arrive switched off); every derived column the update adds
  *     (a copy, a formula, a total: worked out here from the two manifests) holds, on every row there, the value its
@@ -83,7 +96,7 @@ import BetterSqlite3 from 'better-sqlite3';
 import { sql } from 'kysely';
 import { parseDatabaseModel } from '@adminium/engine';
 import { AdapterRegistry, type AdapterProvider } from '@adminium/engine/adapter';
-import { automationsRepo, createFirstSuperAdmin, payableProfilesRepo, createSqliteMetaDb, firstRun, settingsRepo, snapshotsRepo, usersRepo, type MetaDb } from '@adminium/meta';
+import { automationsRepo, createFirstSuperAdmin, payableProfilesRepo, publicKeysRepo, createSqliteMetaDb, firstRun, settingsRepo, snapshotsRepo, usersRepo, type MetaDb } from '@adminium/meta';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { sha512Integrity } from '../src/add-ons/store.js';
@@ -104,7 +117,7 @@ import { makeEnv, TEST_SECRET } from './helpers.js';
 import { LEGS } from './invoicing-install.helpers.js';
 
 // The server says the version it was built at; the app's floor is the release to come.
-vi.mock('../src/version.js', async (original) => ({ ...(await original<typeof import('../src/version.js')>()), APP_VERSION: '0.3.76' }));
+vi.mock('../src/version.js', async (original) => ({ ...(await original<typeof import('../src/version.js')>()), APP_VERSION: '0.3.91' }));
 
 type Dialect = 'sqlite' | 'postgres' | 'mysql';
 type Row = Record<string, unknown>;
@@ -112,15 +125,34 @@ type Reply = Awaited<ReturnType<AdminiumServer['inject']>>;
 const POSTGRES_URL = process.env.TEST_POSTGRES_URL || undefined;
 const MYSQL_URL = process.env.TEST_MYSQL_URL || undefined;
 const APP = process.env.CRM_APP ?? `${process.env.HOME}/Work/lanes/p67-app`;
-const NEXT = '0.2.10';
-const RELEASES = ['0.2.0', '0.2.1', '0.2.2', '0.2.3', '0.2.4', '0.2.5', '0.2.6', '0.2.7', '0.2.8', '0.2.9'] as const;
+const NEXT = '0.2.11';
+const ALL_RELEASES = ['0.2.0', '0.2.1', '0.2.2', '0.2.3', '0.2.4', '0.2.5', '0.2.6', '0.2.7', '0.2.8', '0.2.9', '0.2.10'] as const;
+/** The releases this run updates from: every one, or those `CRM_UPDATE_FROM` names. */
+const ONLY = (process.env.CRM_UPDATE_FROM ?? '').split(',').filter(Boolean);
+const RELEASES = ALL_RELEASES.filter((one) => ONLY.length === 0 || ONLY.includes(one));
 /** A release not tagged yet, read from the commit that holds it: `CRM_RELEASE_REFS=0.2.6=<commit>`. */
 const REFS: Record<string, string> = Object.fromEntries((process.env.CRM_RELEASE_REFS ?? '').split(',').filter((pair) => pair.includes('=')).map((pair) => pair.split('=', 2) as [string, string]));
 const refOf = (version: string): string => REFS[version] ?? `v${version}`;
 /** What 0.2.6 adds to a quote, worked out by the server, and the two it takes from Settings when it is made; and the two settings. */
 const PAY_DERIVED = ['quotes.pay_amount', 'quotes.pay_due', 'quotes.pay_open', 'quotes.pay_paid', 'quotes.pay_paid_at', 'quotes.pay_provider', 'quotes.pay_refunded'];
 const PAY_PLAIN = ['quotes.pay_ask', 'quotes.pay_pct', 'settings.pay_ask', 'settings.pay_deposit_pct'];
-type Release = (typeof RELEASES)[number];
+/** What 0.2.11 adds to tables that were there: plain columns, and the one the server works out (whether the consumer parts show). */
+const LEGAL_PLAIN = [
+  'companies.private_person',
+  'outbox.withdrawal_id',
+  'quotes.legal_version',
+  'quotes.made_to_spec',
+  'settings.accent',
+  'settings.accent_dark',
+  'settings.business_address',
+  'settings.business_name',
+  'settings.logo',
+  'settings.look',
+  'settings.sells_eu',
+  'settings.tagline',
+];
+const LEGAL_DERIVED = ['settings.eu_on'];
+type Release = (typeof ALL_RELEASES)[number];
 
 interface Column {
   ref: string;
@@ -190,7 +222,7 @@ function released(version: Release): { manifest: Doc; files: Record<string, stri
   return { manifest, files: packed(files) };
 }
 
-/** 0.2.10: the whole app, cut by the app's own script (stage 3 is the whole), numbered as the release will be. */
+/** 0.2.11: the whole app, cut by the app's own script (stage 3 is the whole), numbered as the release will be. */
 async function next(): Promise<{ manifest: Doc; files: Record<string, string> }> {
   const script = (await import(pathToFileURL(`${APP}/scripts/stage-manifest.mjs`).href)) as { stageFiles: (stage: number) => { manifest: Doc; files: Record<string, string | Buffer> } };
   const three = script.stageFiles(3);
@@ -325,7 +357,7 @@ function plainValue(value: unknown): string | null {
 
 /** A formula of the manifest's, worked out over a row as the manifest says: the few words the added formulas use. Anything else is a gap of this proof, named. */
 function formulaOf(formula: unknown, row: Row): unknown {
-  if (typeof formula === 'number' || formula === null) return formula;
+  if (typeof formula === 'number' || typeof formula === 'boolean' || formula === null) return formula;
   if (typeof formula === 'string') return row[formula];
   const [[word, args]] = Object.entries(formula as Record<string, unknown>) as [[string, unknown]];
   const list = args as unknown[];
@@ -335,6 +367,7 @@ function formulaOf(formula: unknown, row: Row): unknown {
   if (word === 'eq') return plainValue(formulaOf(list[0], row)) === plainValue(formulaOf(list[1], row));
   if (word === 'neq') return plainValue(formulaOf(list[0], row)) !== plainValue(formulaOf(list[1], row));
   if (word === 'and') return list.every((one) => formulaOf(one, row) === true);
+  if (word === 'or') return list.some((one) => formulaOf(one, row) === true);
   // Numbers: what the added formulas take over rows that ask nothing (a quote made before 0.2.6), exact enough here.
   const n = (one: unknown): number | null => {
     const value = formulaOf(one, row);
@@ -416,7 +449,7 @@ async function signIn(app: AdminiumServer, email: string): Promise<string> {
 }
 
 async function stack(dialect: Dialect): Promise<Stack> {
-  process.env['ADMINIUM_ADD_ON_DEV_TRUST'] = 'invoices,inventory,forms';
+  process.env['ADMINIUM_ADD_ON_DEV_TRUST'] = 'invoices,inventory,forms,live-chat,pages';
   const dataDir = await mkdtemp(join(tmpdir(), 'crm-update-'));
   const meta = createSqliteMetaDb({ database: new BetterSqlite3(':memory:') });
   await firstRun(meta);
@@ -579,19 +612,23 @@ for (const [dialect, reachable] of LEGS) {
       let partsBefore: Record<string, boolean> = {};
       let rulesBefore: Record<string, boolean> = {};
       let updateReply: { derived?: { filled: { table: string; column: string; rows: number }[]; skipped: unknown[] } } = {};
-      const has21 = from !== '0.2.0';
+      /** Whether the release installed is `version` or later. */
+      const since = (version: Release): boolean => ALL_RELEASES.indexOf(from) >= ALL_RELEASES.indexOf(version);
+      const has21 = since('0.2.1');
       /** 0.2.2 and later already let Supply's roles read Inventory's receipts; 0.2.3 and later already have the mark of the line and the count of won deals; 0.2.4 already has website forms and surveys. */
-      const has22 = from !== '0.2.0' && from !== '0.2.1';
-      const has23 = has22 && from !== '0.2.2';
-      const has24 = from === '0.2.4' || from === '0.2.5' || from === '0.2.6' || from === '0.2.7' || from === '0.2.8' || from === '0.2.9';
+      const has22 = since('0.2.2');
+      const has23 = since('0.2.3');
+      const has24 = since('0.2.4');
       /** 0.2.6 and later already take a quote's payments online: the update asks nothing of them. */
-      const has26 = from === '0.2.6' || from === '0.2.7' || from === '0.2.8' || from === '0.2.9';
+      const has26 = since('0.2.6');
       /** 0.2.7 already lets the Team inbox's roles read the chat an enquiry came from. */
-      const has27 = from === '0.2.7' || from === '0.2.8' || from === '0.2.9';
-      /** 0.2.8 already lets the marketer read Forms' and Pages' tables: the update asks nothing at all. */
-      const has28 = from === '0.2.8' || from === '0.2.9';
+      const has27 = since('0.2.7');
+      /** 0.2.8 already lets the marketer read Forms' and Pages' tables: the update asks no grant of an add-on's table. */
+      const has28 = since('0.2.8');
       /** 0.2.9 already has a company's number, phone and few words. */
-      const has29 = from === '0.2.9';
+      const has29 = since('0.2.9');
+      /** 0.2.10 already has the website form's box for texts. */
+      const has210 = since('0.2.10');
       const installedAddOns = before;
       const nextAddOns = after;
 
@@ -779,7 +816,7 @@ for (const [dialect, reachable] of LEGS) {
         expect(receipts.filter((row) => plainValue(row['got']) !== plainValue(row['want'])).map((row) => `${String(row['id'])}: ${String(plainValue(row['got']))}, the order says ${String(plainValue(row['want']))}`).slice(0, 10)).toEqual([]);
       }, 600_000);
 
-      it(`the CRM update to ${NEXT} is refused naming each wider grant of an add-on's table (${has28 ? 'none from 0.2.8' : `the marketer's reads of Forms and Pages${has27 ? '' : ', the inbox\'s reads of Live chat'}${has24 ? '' : ', and older ones'}`}), and goes when the owner allows them${has26 ? '' : ', lets the customer\'s link show more and two roles refund'}`, async () => {
+      it(`the CRM update to ${NEXT} is refused naming the CRM admin's right to the legal texts, the quote link's wider entry${has28 ? '' : ` and each wider grant of an add-on's table (the marketer's reads of Forms and Pages${has27 ? '' : ', the inbox\'s reads of Live chat'}${has24 ? '' : ', and older ones'})`}, and goes when the owner allows them${has26 ? '' : ', lets the customer\'s link show more and two roles refund'}`, async () => {
         await s.jobs();
         rowsBefore = await everyRow(s);
         partsBefore = await parts();
@@ -792,40 +829,66 @@ for (const [dialect, reachable] of LEGS) {
         const chatWant = want.filter((grant) => grant.addOn === 'live-chat');
         expect(chatWant).toEqual(has27 ? [] : [...CHAT_READS].sort((a, b) => `${a.role}/${a.table}`.localeCompare(`${b.role}/${b.table}`)));
         const older = want.filter((grant) => grant.addOn !== 'live-chat' && !isMarketerRead(grant));
-        // Each refusal names what it asks, before anything moves; the owner allows each in turn.
-        // Nothing is allowed up front: the quote link's own key carries the app's public access through the update.
-        const allowed: Record<string, boolean> = {};
+        // Each refusal names what it asks, before anything moves; the owner allows each in turn. Up front the owner allows
+        // the public access the version adds, as the update's page offers it: the default key, with the cancellation's door
+        // and the read of the page's look.
+        const allowed: Record<string, boolean> = { publicAccess: true };
         const reasons: string[] = [];
+        let grantsAsked: { legalGrants?: { role: string }[]; refundGrants?: { role: string }[] } = {};
+        let widened: { ref: string; columns: string[] }[] = [];
         let updated: Reply | null = null;
-        for (let round = 0; round < 4 && updated === null; round += 1) {
+        for (let round = 0; round < 5 && updated === null; round += 1) {
           const asked = await as('owner', 'POST', '/api/v1/apps/crm/update', allowed);
           if (asked.statusCode === 200) {
             updated = asked;
             break;
           }
           expect(asked.statusCode, asked.body).toBe(422);
-          const named = (asked.json() as { error: { code: string; details: { reason?: string; refundGrants?: unknown[]; roleTables?: { role: string; addOn: string; table: string; wider: { actions?: string[]; columns?: string[] } }[] } } }).error;
+          const named = (
+            asked.json() as {
+              error: {
+                code: string;
+                details: {
+                  reason?: string;
+                  legalGrants?: { role: string }[];
+                  refundGrants?: { role: string }[];
+                  publicWider?: { ref: string; columns: string[] }[];
+                  roleTables?: { role: string; addOn: string; table: string; wider: { actions?: string[]; columns?: string[] } }[];
+                };
+              };
+            }
+          ).error;
           const reason = named.details.roleTables !== undefined ? 'roleTables' : (named.details.reason ?? named.code);
           reasons.push(reason);
           // Refused before anything moved.
           expect(lostOrChanged(rowsBefore, await everyRow(s))).toEqual([]);
-          if (reason === 'PUBLIC_WIDER') allowed['publicWider'] = true;
-          else if (reason === 'ROLE_GRANTS_ADDED') allowed['roleGrants'] = true;
-          else {
+          if (reason === 'PUBLIC_WIDER') {
+            widened = named.details.publicWider ?? [];
+            allowed['publicWider'] = true;
+          } else if (reason === 'ROLE_GRANTS_ADDED') {
+            grantsAsked = named.details;
+            allowed['roleGrants'] = true;
+          } else {
             const asWider = (named.details.roleTables ?? []).map((grant) => ({ role: grant.role, addOn: grant.addOn, table: grant.table, actions: grant.wider.actions ?? [], columns: grant.wider.columns ?? [] })).sort((a, b) => `${a.role}/${a.table}`.localeCompare(`${b.role}/${b.table}`));
             expect(asWider).toEqual(want);
             allowed['roleTables'] = true;
           }
         }
-        // From every release: the customer's link shows what a quote asks, and what was paid and is left; the CRM admin
-        // and the sales manager may refund the CRM's online payments.
-        // 0.2.6, 0.2.7 and 0.2.8 ask neither: they hold both already. The chat's own entry asks nothing more of the app's public access.
-        expect(reasons.filter((one) => one !== 'roleTables').sort()).toEqual(has26 ? [] : ['PUBLIC_WIDER', 'ROLE_GRANTS_ADDED']);
-        // 0.2.8 holds every grant of an add-on's table already: the update goes at once.
-        if (has28) expect(reasons).toEqual([]);
+        // From every release: the CRM admin may write and publish the app's legal texts (`legal:@:edit`), and the quote
+        // link shows whether a quote is made to the customer's specification. Before 0.2.6 also: the customer's link shows
+        // what a quote asks, and what was paid and is left; the CRM admin and the sales manager may refund.
+        expect(reasons.filter((one) => one !== 'roleTables').sort()).toEqual(['PUBLIC_WIDER', 'ROLE_GRANTS_ADDED']);
+        // (Each named by its role's slug in the workspace: the app's key, then the role's.)
+        expect((grantsAsked.legalGrants ?? []).map((grant) => grant.role)).toEqual(['crm-admin']);
+        expect((grantsAsked.refundGrants ?? []).map((grant) => grant.role).sort()).toEqual(has26 ? [] : ['crm-admin', 'crm-sales-manager']);
+        expect(widened.map((entry) => entry.ref.startsWith('crm_quotes'))).toEqual([true]);
+        expect(widened[0]!.columns).toContain('made_to_spec');
+        if (has26) expect(widened[0]!.columns).toEqual(['made_to_spec']);
+        // 0.2.8 holds every grant of an add-on's table already.
+        if (has28) expect(reasons).not.toContain('roleTables');
         else expect(reasons).toContain('roleTables');
         if (has24) {
-          // 0.2.4 already holds every other grant of an add-on's table 0.2.10 does.
+          // 0.2.4 already holds every other grant of an add-on's table 0.2.11 does.
           expect(older).toEqual([]);
         } else {
           // From every release before 0.2.4: the five roles that read the aftercare calls read when a job's survey went
@@ -841,19 +904,24 @@ for (const [dialect, reachable] of LEGS) {
         expect(updated?.statusCode, updated?.body).toBe(200);
         updateReply = updated!.json() as typeof updateReply;
         await s.reread();
-        const installed = (await s.meta.db.selectFrom('adminium_manifests').select(['version']).where('manifestKey', '=', 'crm').executeTakeFirst()) as { version: string } | undefined;
+        const installed = (await s.meta.db.selectFrom('adminium_manifests').select(['id', 'version']).where('manifestKey', '=', 'crm').executeTakeFirst()) as { id: string; version: string } | undefined;
         expect(installed?.version).toBe(NEXT);
         // The quote's payable arrives switched off: someone who manages payments switches it on.
         const profiles = (await payableProfilesRepo(s.meta).list(s.connectionId)).filter((one) => one.ownerApp === 'crm');
         expect(profiles.map((one) => one.enabled)).toEqual([false]);
+        // The public access the owner allowed: the default key, beside the quote link's.
+        const keys = (await publicKeysRepo(s.meta).listManagedBy('crm', installed!.id)).filter((key) => key.revokedAt === null).map((key) => key.purpose);
+        expect(keys).toEqual(expect.arrayContaining(['customer', 'quote']));
       }, 900_000);
 
-      it('every table that was there holds exactly the rows it held, each column as it was, and the new tables are made', async () => {
+      it('every table that was there holds exactly the rows it held, each column as it was, and the new tables are made, the cancellations empty', async () => {
         expect(lostOrChanged(rowsBefore, await everyRow(s))).toEqual([]);
         const crm = (await s.tables()).filter((name) => name.startsWith('crm_') && name !== 'crm_sample_data');
         const want = now.manifest.requiredSchema.tables.map((table) => `crm_${table.ref}`).sort();
         expect({ extra: crm.filter((name) => !want.includes(name)), missing: want.filter((name) => !crm.includes(name)) }).toEqual({ extra: [], missing: [] });
-        expect(crm.length).toBe(79);
+        expect(crm.length).toBe(80);
+        // The cancellations arrive empty: none was declared before.
+        expect(Number((await one('select count(*) as c from crm_withdrawals'))['c'])).toBe(0);
       });
 
       it('every company is kept, its number in the register, phone and few words empty, and the companies entry says where Lead finder writes', async () => {
@@ -903,9 +971,11 @@ for (const [dialect, reachable] of LEGS) {
         const { derived } = addedColumns(was.manifest, now.manifest);
         const ids = derived.map((added) => `${added.table}.${added.column.ref}`).sort();
         // 0.2.3 adds one: how many of a contact's deals are won, who counts as a customer. 0.2.4 and 0.2.5 add none; 0.2.6
-        // what a quote asks on acceptance and how its payments stand.
+        // what a quote asks on acceptance and how its payments stand; 0.2.11 whether the consumer parts show (empty while
+        // the business sells to no consumer in the EU, as every install updated is: the switch arrives off).
         expect(ids).toEqual(
           [
+            ...LEGAL_DERIVED,
             ...(has26 ? [] : PAY_DERIVED),
             ...(has23
               ? []
@@ -1009,8 +1079,11 @@ for (const [dialect, reachable] of LEGS) {
         const ids = plain.map((added) => `${added.table}.${added.column.ref}`).sort();
         // 0.2.7's and 0.2.8's: none. 0.2.9's: a company's number, phone and few words, empty on every company there before.
         // 0.2.10's: the website form's box for texts on an enquiry, empty on every enquiry there before (nobody ticked it).
-        const TEXTS = ['enquiries.text_ok'];
-        const COMPANY = [...(has29 ? [] : ['companies.about', 'companies.company_number', 'companies.phone']), ...TEXTS];
+        // 0.2.11's: the business and the page's look in Settings, empty, and "Sells to consumers in the EU" off; on every
+        // quote "made to spec" off and no legal texts version; no company a private person; no outbox
+        // row a cancellation's.
+        const TEXTS = has210 ? [] : ['enquiries.text_ok'];
+        const COMPANY = [...(has29 ? [] : ['companies.about', 'companies.company_number', 'companies.phone']), ...TEXTS, ...LEGAL_PLAIN].sort();
         expect(COMPANY.filter((one) => ids.includes(one))).toEqual(COMPANY);
         if (has26) expect(ids).toEqual(COMPANY);
         else if (has24) expect(ids).toEqual([...COMPANY, ...PAY_PLAIN].sort());
@@ -1184,6 +1257,18 @@ for (const [dialect, reachable] of LEGS) {
         const updated = await as('owner', 'POST', '/api/v1/apps/crm/update', {});
         expect(updated.statusCode, updated.body).toBe(200);
         expect(await count()).toBe(before);
+      }, 600_000);
+
+      it('after the update Dana sends a new version of her sent quote, which withdraws the one it replaces', async () => {
+        const v1 = await one(`select id, deal_id, sent_to_contact_id, status from crm_quotes where id = ${String(typed['quote'])}`);
+        expect(v1['status']).toBe('sent');
+        const price = (await s.rows('select id, list_rate, active from crm_price_list order by id')).find((row) => plainValue(row['active']) === '1' && row['list_rate'] !== null)!;
+        const v2 = made(await post('dana', 'quotes', { deal_id: v1['deal_id'], sent_to_contact_id: v1['sent_to_contact_id'], version: 2, replaces_id: typed['quote'] }));
+        made(await post('dana', 'quote_lines', { document_id: v2, qty: 5, rate: price['list_rate'], price_id: price['id'], description: 'Second version' }));
+        const sent = await patch('dana', 'quotes', v2, { status: 'sent' });
+        expect(said(sent), sent.body).toBe('ok');
+        expect((await one(`select status from crm_quotes where id = ${String(typed['quote'])}`))['status']).toBe('withdrawn');
+        expect(Number((await one(`select quote_id from crm_deals where id = ${String(typed['deal'])}`))['quote_id'])).toBe(v2);
       }, 600_000);
     });
   }

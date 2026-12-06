@@ -68,7 +68,7 @@ import { adminPasswordHash, ADMIN_PASSWORD, sessionCookie } from './auth-helpers
 import { makeEnv, TEST_SECRET } from './helpers.js';
 
 // The server says the version it was built at; the app's floor is the release that takes payments in an app.
-vi.mock('../src/version.js', () => ({ APP_VERSION: '0.3.76' }));
+vi.mock('../src/version.js', () => ({ APP_VERSION: '0.3.91' }));
 
 type Dialect = 'sqlite' | 'postgres' | 'mysql';
 const POSTGRES_URL = process.env.TEST_POSTGRES_URL || undefined;
@@ -85,8 +85,9 @@ const SEEDS = process.env.CRM_SEEDS ?? `${APP}/whole/seeds`;
 type Doc = Record<string, unknown> & { version: string; requiredSchema: { tables: { ref: string; columns: { ref: string }[] }[] }; sampleData: { people: { key: string; name: string; email: string; role: string }[] } };
 const whole = (): Doc => JSON.parse(readFileSync(`${APP}/whole/manifest.json`, 'utf8')) as Doc;
 const git = (...args: string[]): Buffer => execFileSync('git', ['-C', APP, ...args], { maxBuffer: 1 << 30 });
-/** The released 0.2.5, as its tag holds it: the manifest and the sample the package shipped. */
-const released = (): { manifest: Doc; sample: string } => ({ manifest: JSON.parse(git('show', 'v0.2.5:manifest.json').toString('utf8')) as Doc, sample: git('show', 'v0.2.5:seeds/meridian.json').toString('utf8') });
+/** The released 0.2.5, as its tag holds it (or the commit `CRM_RELEASE_REFS=0.2.5=<commit>` names, where tags are not fetched): the manifest and the sample the package shipped. */
+const REF_025 = (process.env.CRM_RELEASE_REFS ?? '').split(',').find((pair) => pair.startsWith('0.2.5='))?.slice('0.2.5='.length) ?? 'v0.2.5';
+const released = (): { manifest: Doc; sample: string } => ({ manifest: JSON.parse(git('show', `${REF_025}:manifest.json`).toString('utf8')) as Doc, sample: git('show', `${REF_025}:seeds/meridian.json`).toString('utf8') });
 
 async function sourceDatabase(dialect: Dialect, dataDir: string): Promise<{ dsn: string; drop: () => Promise<void> }> {
   const name = `crm_pay_${randomBytes(4).toString('hex')}`;

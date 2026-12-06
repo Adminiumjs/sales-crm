@@ -40,7 +40,7 @@ import { adminPasswordHash, ADMIN_PASSWORD, sessionCookie } from './auth-helpers
 import { makeEnv, TEST_SECRET } from './helpers.js';
 
 // The server says the version it was built at (0.3.26 until the release); the app's floor is the release to come.
-vi.mock('../src/version.js', () => ({ APP_VERSION: '0.3.76' }));
+vi.mock('../src/version.js', () => ({ APP_VERSION: '0.3.91' }));
 
 type Dialect = 'sqlite' | 'postgres' | 'mysql';
 const POSTGRES_URL = process.env.TEST_POSTGRES_URL || undefined;
@@ -299,7 +299,7 @@ for (const [dialect, reachable] of LEGS) {
       // A records page per table the role reads, the Pipeline board for the five roles that open the deals list, and the
       // console's Overview and Approvals for the CRM admin, the sales manager and Read-only. A page kept off the
       // rail is still one of the role's pages: it is listed with the section, and only not drawn.
-      expect(counts).toEqual({ admin: 78, 'sales-manager': 64, rep: 62, 'account-manager': 38, marketer: 8, 'front-desk': 11, 'ops-manager': 28, crew: 20, 'read-only': 72 });
+      expect(counts).toEqual({ admin: 79, 'sales-manager': 65, rep: 62, 'account-manager': 38, marketer: 8, 'front-desk': 11, 'ops-manager': 28, crew: 20, 'read-only': 72 });
     });
 
     it('nobody reads a private table but the two people of a row: not the CRM admin, not Read-only, not the Super Admin', async () => {
@@ -377,6 +377,8 @@ for (const [dialect, reachable] of LEGS) {
         ['deal_stock_needs', '- deal own - - - - own -'],
         ['vehicle_checks fuel_fills time_sheets time_sheet_lines certificates', 'all - - - - - all own all'],
         ['outbox', 'all - - - - - - - -'],
+        // "Cancel a contract": what customers declared, read by the CRM admin and the sales manager (the Cancellations page).
+        ['withdrawals', 'all all - - - - - - -'],
         ['settings', 'all all all all all all all all all'],
       ];
       const reads: Record<string, Record<string, string>> = {};
@@ -395,7 +397,7 @@ for (const [dialect, reachable] of LEGS) {
       expect(Object.keys(reads).sort(), 'the matrix names every table of the app, and no other').toEqual(tables.map((table) => table.ref).sort());
       // The typed matrix opens as many tables to each role as the role's menu holds pages (the test above).
       const opened = Object.fromEntries(ROLES.map((role) => [role, Object.values(reads).filter((row) => row[role] !== '-').length]));
-      expect(opened).toEqual({ admin: 74, 'sales-manager': 61, rep: 61, 'account-manager': 37, marketer: 8, 'front-desk': 11, 'ops-manager': 27, crew: 20, 'read-only': 68 });
+      expect(opened).toEqual({ admin: 75, 'sales-manager': 62, rep: 61, 'account-manager': 37, marketer: 8, 'front-desk': 11, 'ops-manager': 27, crew: 20, 'read-only': 68 });
 
       // Every row of every table, read as nobody (SQL).
       const raw: Record<string, Record<string, unknown>[]> = {};
