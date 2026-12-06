@@ -19,7 +19,10 @@ import { useAnnouncement, useBandLinks, useBrand, useFooter } from "../skin/buil
 import { OwnSkin, SKIN } from "../skin/kit.tsx";
 import { follow, hrefOf } from "../skin/routes.ts";
 import { Slot } from "../skin/slot.tsx";
+import { Eye } from "lucide-react";
+
 import { wearBrand } from "./brand.ts";
+import { askMakeLive, closePreview, previewed, usePreview } from "./lookPreview.ts";
 import { useRoute } from "./route.ts";
 import { useSite } from "./siteContext.tsx";
 
@@ -78,13 +81,38 @@ function LegalBand(): ReactNode {
   );
 }
 
+/** "Preview: not live": the staff side's unsaved look, in this tab only, with "Make it live" and "Close preview". */
+function PreviewBand(): ReactNode {
+  const { t } = useI18n();
+  const shown = usePreview();
+  if (shown === null) return null;
+  const said = shown.state === "live" ? t("customer.preview.live") : shown.state === "failed" ? t("customer.preview.failed") : shown.state === "saving" ? t("customer.preview.saving") : null;
+  return (
+    <div className="crm-preview" role="status" data-preview={shown.state}>
+      <Eye size={15} aria-hidden="true" />
+      <span className="crm-preview-line">{t("customer.preview.band")}</span>
+      {said === null ? null : <span className="crm-preview-said">{said}</span>}
+      <span className="crm-preview-acts">
+        {shown.state === "live" ? null : (
+          <button type="button" className="crm-q-btn" data-tone="accent" onClick={askMakeLive} aria-busy={shown.state === "saving"}>
+            {t("customer.preview.makeLive")}
+          </button>
+        )}
+        <button type="button" className="crm-q-btn" onClick={closePreview}>
+          {t("customer.preview.close")}
+        </button>
+      </span>
+    </div>
+  );
+}
+
 /** One customer screen in its frame. `screen` is its name in the skin contract. */
 export function Frame({ screen, children }: { screen: string; children: ReactNode }): ReactNode {
   const { locale } = useI18n();
   const brand = useBrand();
   const footer = useFooter();
   const announcement = useAnnouncement();
-  const { settings } = useSite();
+  const settings = previewed(useSite().settings, usePreview());
   // A business's own skin package, when one is worn, is the look instead (the kit's start-up wears it).
   const look = SKIN.getState().skin === null ? settings.look : null;
   // The look it picked (tokens only) and its accent held to AA over that look, while the customer side is drawn.
@@ -92,6 +120,7 @@ export function Frame({ screen, children }: { screen: string; children: ReactNod
   return (
     <OwnSkin view={screen} language={locale}>
       <div className="crm-site">
+        <PreviewBand />
         {announcement === null ? null : <Slot id="announcement" props={announcement} />}
         <Slot id="header" props={{ brand }} />
         <Seller />

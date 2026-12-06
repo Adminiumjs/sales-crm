@@ -724,3 +724,20 @@
   line-height: 1.55;
   color: var(--fg-subtle);
 }
+/* The Quote page tab: the held accent's two swatches, the legal texts still needed. */
+.crm-ast-swatch {
+  display: inline-block;
+  inline-size: 14px;
+  block-size: 14px;
+  margin-inline-end: 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  vertical-align: -2px;
+}
+.crm-ast-needs {
+  margin: 0;
+  padding-inline-start: 18px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--fg-muted);
+}

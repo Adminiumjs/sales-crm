@@ -20,6 +20,7 @@ import { MESSAGES, type MessageKey } from "../i18n/messages/index.ts";
 import { mountKey } from "../lib/mountKey.ts";
 import { GATE } from "../customer/site.ts";
 import { bootSkin } from "../skin/kit.tsx";
+import { showPreview } from "../customer/lookPreview.ts";
 import { stageLink, stageSite } from "./world.ts";
 
 const params = new URLSearchParams(window.location.search);
@@ -42,6 +43,8 @@ const gate = params.get("gate");
 if (gate === "closed" || gate === "sign-in" || gate === "not-member") GATE.set(gate);
 /** A skin package the spec hands the stage (`window.__stageSkin`, the config's `skin` entry), worn before the first paint. */
 const skin = (window as unknown as { __stageSkin?: unknown }).__stageSkin;
+// `preview=on`: the staff side's unsaved look, as a preview tab draws it (Ledger, a line, the owner's accent).
+if (params.get("preview") === "on") showPreview({ look: "ledger", tagline: "Fitted offices since 1998", accent: "#7a3b12", accent_dark: "#f0b07a" });
 const readSite = async () => {
   if (skin !== undefined) await bootSkin(skin);
   return { ...site, skin };

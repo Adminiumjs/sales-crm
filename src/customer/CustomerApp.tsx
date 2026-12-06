@@ -24,6 +24,7 @@ import { mountKey } from "../lib/mountKey.ts";
 import { resolveSurfaceConfig } from "../publicConfig.ts";
 import { configBase } from "../staffConnection.ts";
 import { bootSkin } from "../skin/kit.tsx";
+import { startLookPreview } from "./lookPreview.ts";
 import { Cancel } from "./Cancel.tsx";
 import { quoteLink, type QuoteDoor, type QuoteLink } from "./data.ts";
 import { Frame } from "./Frame.tsx";
@@ -230,5 +231,7 @@ function Screen({ route, gate, opening }: { route: Route; gate: Gate | null; ope
 async function startSite(): Promise<Site> {
   const site = await loadSite();
   await bootSkin(site.skin);
+  // A tab the staff side opened to preview an unsaved look: its values, from that window only, on this origin only.
+  startLookPreview([window.location.origin]);
   return site;
 }

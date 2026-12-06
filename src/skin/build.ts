@@ -7,6 +7,7 @@ import { WITHDRAWAL_BUTTONS } from "@adminiumjs/legal-kit";
 import { appName } from "../i18n/ambient.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { bandLinks, kitLocale, type BandLink } from "../customer/legal.ts";
+import { previewed, usePreview } from "../customer/lookPreview.ts";
 import { useSite } from "../customer/siteContext.tsx";
 import type { Brand, SlotInput, Target } from "./props.ts";
 
@@ -15,9 +16,10 @@ const pictureOf = (logo: string | null) => (logo !== null && /^(https:|data:imag
 
 export function useBrand(): Brand {
   const site = useSite();
+  const settings = previewed(site.settings, usePreview());
   // The business its legal texts name (Studio, else the settings' business name), else the install's own name.
   const name = (site.legal.identity?.name ?? appName() ?? "").trim();
-  return { name, mark: Array.from(name)[0]?.toUpperCase() ?? "", logo: pictureOf(site.settings.logo), tagline: site.settings.tagline };
+  return { name, mark: Array.from(name)[0]?.toUpperCase() ?? "", logo: pictureOf(settings.logo), tagline: settings.tagline };
 }
 
 /** The year where the business is, by the page's clock. */

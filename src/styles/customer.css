@@ -894,3 +894,25 @@
     margin-block-end: 8px;
   }
 }
+/* "Preview: not live": the staff side's unsaved look, in this tab only. */
+.crm-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-block-end: 18px;
+  padding: 10px 14px;
+  border: 1px dashed var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  font-size: var(--text-13);
+  font-weight: var(--weight-semibold);
+}
+.crm-preview-said {
+  color: var(--fg-muted);
+}
+.crm-preview-acts {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: auto;
+}

@@ -302,6 +302,8 @@ const STATES: State[] = [
     { name: `${lk}-withdrawal`, script: "open", path: "legal/withdrawal", extra: { look: lk, ...EU } },
   ]),
   { name: "accent", script: "pay", at: "bottom", extra: { accent: "#0b5d3b", accentDark: "#7fd6a8" }, looks: [DARK, PHONE] },
+  // The staff side's unsaved look, in a preview tab: "Preview: not live".
+  { name: "preview", script: "open", extra: { preview: "on" }, looks: [PHONE_DE] },
 
   // A business's own skin package (Fernlight) worn: it draws the header and the footer, never the main.
   { name: "skin-open", script: "open", skin: true, full: true, looks: [DARK, PHONE, PHONE_AR] },
