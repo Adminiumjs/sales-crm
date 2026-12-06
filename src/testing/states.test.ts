@@ -144,7 +144,7 @@ describe("a deal", () => {
     }
     // Once sent, who it went to is not changed: the lock keeps only what the customer's answer and a withdrawal write.
     // The answer also names the legal texts' version the page showed; Adminium stamps when, and whether it was assumed.
-    expect((states("quotes") as unknown as { lock: { except: string[] } }).lock.except).toEqual(["valid_until", "decided_at", "withdraw_reason", "accepted_name", "yes_seen_at", "legal_version", "terms_accepted_at", "legal_assumed"]);
+    expect((states("quotes") as unknown as { lock: { except: string[] } }).lock.except).toEqual(["valid_until", "decided_at", "withdraw_reason", "accepted_name", "yes_seen_at", "legal_version"]);
     expect(column("replaces_ok").rules).toEqual({ formula: { if: [{ or: [{ isNull: "replaces_id" }, { and: [{ gte: ["replaces_deal_id", "deal_no"] }, { lte: ["replaces_deal_id", "deal_no"] }] }] }, 1, 0] } });
     // Nobody types who accepted: the customer's page does, as plain text, and the server says through which door.
     // A copy of the person (found and blanked with them), not marked personal: the owner's notice of a yes names them.

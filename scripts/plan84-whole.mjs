@@ -53,7 +53,6 @@ import {
   receiptLinkColumn,
   receiptProducer,
   receiptTemplate,
-  versionSource,
   withdrawalPeopleCopies,
   withdrawalsTable,
   withdrawEntry,
@@ -206,38 +205,25 @@ put(
   },
   "notes",
 );
+/*
+ * The legal texts version the customer's page showed when they accepted: a number, written by their accept through
+ * the quote link only (no staff role writes it). Not Adminium's `legalVersion` rule: its hook would make Adminium
+ * refuse the quotes' own move that withdraws the version a newly sent one replaces (STATE_MOVE_REFUSED, plan 84
+ * engine finding CRM-E8). The acceptance moment is the quote's own `decided_at`.
+ */
 put(
   "quotes",
   {
     ref: "legal_version",
-    type: "text",
+    type: "int",
     nullable: true,
-    maxLength: 30,
-    label: words("Legal texts version", "Version der Rechtstexte", "Version des textes juridiques", "Version af de juridiske tekster", "Verze právních textů", "إصدار النصوص القانونية", "法律文本版本", "法律文本版本"),
-    rules: { personal: false, legalVersion: { acceptedAt: "terms_accepted_at", assumed: "legal_assumed" } },
+    label: words("Legal texts version shown", "Gezeigte Version der Rechtstexte", "Version des textes juridiques affichée", "Viste version af de juridiske tekster", "Zobrazená verze právních textů", "إصدار النصوص القانونية المعروض", "显示的法律文本版本", "顯示的法律文本版本"),
+    rules: { personal: false, validation: { min: 1, max: 1000000 } },
   },
   "accepted_name",
 );
-put(
-  "quotes",
-  {
-    ref: "terms_accepted_at",
-    type: "timestamptz",
-    nullable: true,
-    label: words("Terms accepted at", "Bedingungen akzeptiert am", "Conditions acceptées le", "Betingelser accepteret", "Podmínky přijaty", "تاريخ قبول الشروط", "条款接受时间", "條款接受時間"),
-  },
-  "legal_version",
-);
-put(
-  "quotes",
-  {
-    ref: "legal_assumed",
-    type: "bool",
-    nullable: true,
-    label: words("Version assumed", "Version angenommen", "Version supposée", "Version antaget", "Verze předpokládána", "الإصدار مفترض", "版本为推定", "版本為推定"),
-  },
-  "terms_accepted_at",
-);
+// Earlier drafts of this pass kept two stamps beside it; they are not part of 0.2.11.
+table("quotes").columns = table("quotes").columns.filter((one) => one.ref !== "terms_accepted_at" && one.ref !== "legal_assumed");
 {
   // Whoever makes and changes a quote marks it made to spec; the version and its two stamps are Adminium's alone.
   for (const key of ["admin", "sales-manager", "rep"]) {
@@ -246,12 +232,17 @@ put(
     addAll(must(limits.creatable, `${key}'s creatable quote columns`), ["made_to_spec"]);
   }
   // Who reads quotes column by column reads the new ones.
-  for (const key of ["account-manager", "read-only"]) addAll(must(role(key).limits?.quotes?.readable, `${key}'s readable quote columns`), ["made_to_spec", "legal_version", "terms_accepted_at", "legal_assumed"]);
+  for (const key of ["account-manager", "read-only"]) {
+    const limits = must(role(key).limits?.quotes, `${key}'s quote limits`);
+    limits.readable = must(limits.readable, `${key}'s readable quote columns`).filter((one) => one !== "terms_accepted_at" && one !== "legal_assumed");
+    addAll(limits.readable, ["made_to_spec", "legal_version"]);
+  }
 }
 {
   const lock = must(table("quotes").states?.lock, "the quotes' lock");
-  // The customer's accept names the version the page showed; Adminium stamps when and whether it was assumed.
-  addAll(lock.except, ["legal_version", "terms_accepted_at", "legal_assumed"]);
+  // The customer's accept names the version the page showed.
+  lock.except = lock.except.filter((one) => one !== "terms_accepted_at" && one !== "legal_assumed");
+  addAll(lock.except, ["legal_version"]);
 }
 
 // ── A company: a private person (Q18) ───────────────────────────────────────
@@ -343,7 +334,8 @@ const withdrawals0 = () => table("withdrawals");
 // ── The "quote accepted" e-mail: the terms accepted, and the consumer's parts ─
 {
   const template = must(manifest.emailTemplates.find((one) => one.key === "crm-quote-accepted"), "the quote-accepted e-mail");
-  const source = versionSource("quote.legal", "practice.eu_on");
+  // The texts as published when the mail goes, a moment after the accept: the quote keeps the number its page showed.
+  const source = { terms: "legal.terms", withdrawalInfo: "legal.withdrawal_info", euOn: "practice.eu_on", version: "legal.version" };
   const identity = { name: "{{legal.business.name}}", address: "{{legal.business.address|}}", email: "{{legal.business.email|}}" };
   for (const locale of LOCALES) {
     const mail = template.locales[locale];
@@ -359,7 +351,8 @@ const withdrawals0 = () => table("withdrawals");
     const closing = own.at(-1);
     mail.blocks = [...own.slice(0, -1), ...parts, closing];
   }
-  const vars = new Set(template.vars);
+  // The variables its blocks name, and nothing else (an earlier draft named the quote's own version's texts).
+  const vars = new Set(template.vars.filter((name) => !name.startsWith("quote.legal.")));
   for (const [, name] of JSON.stringify(template.locales).matchAll(/\{\{([A-Za-z_.]+)[|}]/g)) vars.add(name);
   template.vars = [...vars];
 }

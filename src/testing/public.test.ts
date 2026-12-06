@@ -97,7 +97,7 @@ for (const [name, doc] of [
     it("answers exactly the allowed columns of a quote and of a line, and never the code", () => {
       expect(quote.select).toEqual(QUOTE);
       expect(line.select).toEqual(LINE);
-      for (const hidden of ["share_code", "deal_id", "deal_state", "list_value", "under_list_pct", "approval", "ask_reason", "decision_note", "asked_by_id", "decided_by_id", "to_email", "sent_to_email", "sent_to_name", "threshold_pct", "withdraw_reason", "accepted_via", "terms_accepted_at", "legal_assumed"]) {
+      for (const hidden of ["share_code", "deal_id", "deal_state", "list_value", "under_list_pct", "approval", "ask_reason", "decision_note", "asked_by_id", "decided_by_id", "to_email", "sent_to_email", "sent_to_name", "threshold_pct", "withdraw_reason", "accepted_via"]) {
         expect(quote.select, hidden).not.toContain(hidden);
       }
       for (const hidden of ["price_id", "list_rate", "list_amount", "unlisted", "unlisted_amount", "retry_key"]) expect(line.select, hidden).not.toContain(hidden);

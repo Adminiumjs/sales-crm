@@ -92,8 +92,8 @@ type Row = Record<string, unknown>;
 /** The few calls of `@adminiumjs/public-client` this page makes: narrow, so a test can stand in. */
 export interface QuoteDoor {
   openShared: (token: string) => Promise<"opened" | "unknown" | "closed">;
-  /** The key's config: its zone, its refs, and where its install keeps the legal texts version a quote's answer names. */
-  config: () => Promise<{ timezone?: string; refs: Record<string, unknown>; legal?: { legalVersion?: Record<string, string> } }>;
+  /** The key's config: its zone, and its refs (each with the columns a write may carry). */
+  config: () => Promise<{ timezone?: string; refs: Record<string, unknown> }>;
   list: (ref: string, options?: { limit?: number }) => Promise<{ data: Row[] }>;
   update: (ref: string, id: string, values: Row) => Promise<Row>;
   /** Paying online: whether it is offered, the pay link, and how a payment stands. */
@@ -245,7 +245,9 @@ export function quoteLink(door: QuoteDoor | null, token: string, tables: Record<
       const config = await door.config();
       timeZone = typeof config.timezone === "string" && config.timezone !== "" ? config.timezone : null;
       const quotes = refOf(config.refs, tables["quotes"] ?? "quotes");
-      refs = { quotes, lines: refOf(config.refs, tables["quote_lines"] ?? "quote_lines"), version: config.legal?.legalVersion?.[quotes] ?? null };
+      // An install whose quote link takes the version (0.2.11 on) says so in the ref's writable columns.
+      const writable = (config.refs[quotes] as { writable?: unknown } | undefined)?.writable;
+      refs = { quotes, lines: refOf(config.refs, tables["quote_lines"] ?? "quote_lines"), version: Array.isArray(writable) && writable.includes("legal_version") ? "legal_version" : null };
     }
     const quote = (await door.list(refs.quotes, { limit: 2 })).data.map(quoteOf).find((one) => one !== null) ?? null;
     if (quote === null) return { state: "gone" };

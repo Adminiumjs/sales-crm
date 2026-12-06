@@ -408,12 +408,13 @@ describe("the e-mails the app ships", () => {
     expect(shape("crm-quote-accepted")).toEqual(["email.heading", "email.text", "email.tax-breakdown", "email.text", "email.button", "email.button", ...LEGAL, "email.text"]);
     for (const locale of LOCALES) {
       const blocks = m.emailTemplates.find((one) => one.key === "crm-quote-accepted")!.locales[locale]!.blocks;
-      const versioned = Array(7).fill("quote.legal.version");
+      // Sent only while the install has published texts: the texts as published when the mail goes.
+      const versioned = Array(7).fill("legal.version");
       expect(blocks.map((block) => block.showWhen?.var ?? null), locale).toEqual([null, null, "pay_url", "pay_url", "pay_url", "pay_url", ...versioned, null, null, null]);
       const legal = blocks.filter((block) => block.id?.startsWith("legal-"));
       expect(legal.map((block) => block.id), locale).toEqual(["legal-keep-it", "legal-terms-title", "legal-terms", "legal-withdraw-title", "legal-withdraw", "legal-form-title", "legal-form", "legal-guarantee-title", "legal-guarantee"]);
-      // The terms show where the version has them; everything else only while the consumer parts show.
-      expect(legal.map((block) => block.data.onlyWith), locale).toEqual(["practice.eu_on", "quote.legal.terms", "quote.legal.terms", ...Array(6).fill("practice.eu_on")]);
+      // The terms show while the install has some published; everything else only while the consumer parts show.
+      expect(legal.map((block) => block.data.onlyWith), locale).toEqual(["practice.eu_on", "legal.terms", "legal.terms", ...Array(6).fill("practice.eu_on")]);
       // The page's own closing line stays last.
       expect(blocks.at(-1)!.id, locale).toBeUndefined();
       expect(blocks.filter((block) => block.block === "email.button").map((block) => block.data.url), locale).toEqual(["{{pay_url}}", "{{manage_url}}#{{quote.share_code}}"]);

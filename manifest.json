@@ -3733,55 +3733,24 @@
           },
           {
             "ref": "legal_version",
-            "type": "text",
+            "type": "int",
             "nullable": true,
-            "maxLength": 30,
             "label": {
-              "en-US": "Legal texts version",
-              "de-DE": "Version der Rechtstexte",
-              "fr-FR": "Version des textes juridiques",
-              "da-DK": "Version af de juridiske tekster",
-              "cs-CZ": "Verze právních textů",
-              "ar-EG": "إصدار النصوص القانونية",
-              "zh-CN": "法律文本版本",
-              "zh-TW": "法律文本版本"
+              "en-US": "Legal texts version shown",
+              "de-DE": "Gezeigte Version der Rechtstexte",
+              "fr-FR": "Version des textes juridiques affichée",
+              "da-DK": "Viste version af de juridiske tekster",
+              "cs-CZ": "Zobrazená verze právních textů",
+              "ar-EG": "إصدار النصوص القانونية المعروض",
+              "zh-CN": "显示的法律文本版本",
+              "zh-TW": "顯示的法律文本版本"
             },
             "rules": {
               "personal": false,
-              "legalVersion": {
-                "acceptedAt": "terms_accepted_at",
-                "assumed": "legal_assumed"
+              "validation": {
+                "min": 1,
+                "max": 1000000
               }
-            }
-          },
-          {
-            "ref": "terms_accepted_at",
-            "type": "timestamptz",
-            "nullable": true,
-            "label": {
-              "en-US": "Terms accepted at",
-              "de-DE": "Bedingungen akzeptiert am",
-              "fr-FR": "Conditions acceptées le",
-              "da-DK": "Betingelser accepteret",
-              "cs-CZ": "Podmínky přijaty",
-              "ar-EG": "تاريخ قبول الشروط",
-              "zh-CN": "条款接受时间",
-              "zh-TW": "條款接受時間"
-            }
-          },
-          {
-            "ref": "legal_assumed",
-            "type": "bool",
-            "nullable": true,
-            "label": {
-              "en-US": "Version assumed",
-              "de-DE": "Version angenommen",
-              "fr-FR": "Version supposée",
-              "da-DK": "Version antaget",
-              "cs-CZ": "Verze předpokládána",
-              "ar-EG": "الإصدار مفترض",
-              "zh-CN": "版本为推定",
-              "zh-TW": "版本為推定"
             }
           },
           {
@@ -4308,9 +4277,7 @@
               "withdraw_reason",
               "accepted_name",
               "yes_seen_at",
-              "legal_version",
-              "terms_accepted_at",
-              "legal_assumed"
+              "legal_version"
             ]
           },
           "children": {
@@ -27441,9 +27408,7 @@
             "pay_open",
             "pay_provider",
             "made_to_spec",
-            "legal_version",
-            "terms_accepted_at",
-            "legal_assumed"
+            "legal_version"
           ]
         },
         "quote_lines": {
@@ -29133,9 +29098,7 @@
             "pay_open",
             "pay_provider",
             "made_to_spec",
-            "legal_version",
-            "terms_accepted_at",
-            "legal_assumed"
+            "legal_version"
           ]
         },
         "covers": {
@@ -34458,11 +34421,11 @@
         "manage_url",
         "quote.total.money",
         "quote.pay_due.money",
-        "quote.legal.terms",
-        "quote.legal.withdrawal_info",
         "legal.business.name",
         "legal.business.address",
-        "legal.business.email"
+        "legal.business.email",
+        "legal.terms",
+        "legal.withdrawal_info"
       ],
       "locales": {
         "en-US": {
@@ -34541,7 +34504,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -34550,10 +34513,10 @@
               "data": {
                 "text": "Terms and conditions",
                 "level": 2,
-                "onlyWith": "quote.legal.terms"
+                "onlyWith": "legal.terms"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -34561,12 +34524,12 @@
               "id": "legal-terms",
               "data": {
                 "paras": [
-                  "{{quote.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "quote.legal.terms"
+                "onlyWith": "legal.terms"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -34578,7 +34541,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -34586,12 +34549,12 @@
               "id": "legal-withdraw",
               "data": {
                 "paras": [
-                  "{{quote.legal.withdrawal_info|This text has not been written yet.}}"
+                  "{{legal.withdrawal_info|This text has not been written yet.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -34603,7 +34566,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -34624,7 +34587,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -34731,7 +34694,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -34740,10 +34703,10 @@
               "data": {
                 "text": "Allgemeine Geschäftsbedingungen",
                 "level": 2,
-                "onlyWith": "quote.legal.terms"
+                "onlyWith": "legal.terms"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -34751,12 +34714,12 @@
               "id": "legal-terms",
               "data": {
                 "paras": [
-                  "{{quote.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "quote.legal.terms"
+                "onlyWith": "legal.terms"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -34768,7 +34731,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -34776,12 +34739,12 @@
               "id": "legal-withdraw",
               "data": {
                 "paras": [
-                  "{{quote.legal.withdrawal_info|Dieser Text wurde noch nicht geschrieben.}}"
+                  "{{legal.withdrawal_info|Dieser Text wurde noch nicht geschrieben.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -34793,7 +34756,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -34814,7 +34777,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -34921,7 +34884,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -34930,10 +34893,10 @@
               "data": {
                 "text": "Conditions générales",
                 "level": 2,
-                "onlyWith": "quote.legal.terms"
+                "onlyWith": "legal.terms"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -34941,12 +34904,12 @@
               "id": "legal-terms",
               "data": {
                 "paras": [
-                  "{{quote.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "quote.legal.terms"
+                "onlyWith": "legal.terms"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -34958,7 +34921,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -34966,12 +34929,12 @@
               "id": "legal-withdraw",
               "data": {
                 "paras": [
-                  "{{quote.legal.withdrawal_info|Ce texte n’a pas encore été rédigé.}}"
+                  "{{legal.withdrawal_info|Ce texte n’a pas encore été rédigé.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -34983,7 +34946,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35004,7 +34967,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35111,7 +35074,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35120,10 +35083,10 @@
               "data": {
                 "text": "Handelsbetingelser",
                 "level": 2,
-                "onlyWith": "quote.legal.terms"
+                "onlyWith": "legal.terms"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35131,12 +35094,12 @@
               "id": "legal-terms",
               "data": {
                 "paras": [
-                  "{{quote.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "quote.legal.terms"
+                "onlyWith": "legal.terms"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35148,7 +35111,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35156,12 +35119,12 @@
               "id": "legal-withdraw",
               "data": {
                 "paras": [
-                  "{{quote.legal.withdrawal_info|Denne tekst er ikke skrevet endnu.}}"
+                  "{{legal.withdrawal_info|Denne tekst er ikke skrevet endnu.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35173,7 +35136,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35194,7 +35157,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35301,7 +35264,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35310,10 +35273,10 @@
               "data": {
                 "text": "Obchodní podmínky",
                 "level": 2,
-                "onlyWith": "quote.legal.terms"
+                "onlyWith": "legal.terms"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35321,12 +35284,12 @@
               "id": "legal-terms",
               "data": {
                 "paras": [
-                  "{{quote.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "quote.legal.terms"
+                "onlyWith": "legal.terms"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35338,7 +35301,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35346,12 +35309,12 @@
               "id": "legal-withdraw",
               "data": {
                 "paras": [
-                  "{{quote.legal.withdrawal_info|Tento text zatím nebyl napsán.}}"
+                  "{{legal.withdrawal_info|Tento text zatím nebyl napsán.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35363,7 +35326,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35384,7 +35347,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35491,7 +35454,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35500,10 +35463,10 @@
               "data": {
                 "text": "الشروط والأحكام",
                 "level": 2,
-                "onlyWith": "quote.legal.terms"
+                "onlyWith": "legal.terms"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35511,12 +35474,12 @@
               "id": "legal-terms",
               "data": {
                 "paras": [
-                  "{{quote.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "quote.legal.terms"
+                "onlyWith": "legal.terms"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35528,7 +35491,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35536,12 +35499,12 @@
               "id": "legal-withdraw",
               "data": {
                 "paras": [
-                  "{{quote.legal.withdrawal_info|لم يُكتب هذا النص بعد.}}"
+                  "{{legal.withdrawal_info|لم يُكتب هذا النص بعد.}}"
                 ],
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35553,7 +35516,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35574,7 +35537,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35681,7 +35644,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35690,10 +35653,10 @@
               "data": {
                 "text": "条款与条件",
                 "level": 2,
-                "onlyWith": "quote.legal.terms"
+                "onlyWith": "legal.terms"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35701,12 +35664,12 @@
               "id": "legal-terms",
               "data": {
                 "paras": [
-                  "{{quote.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "quote.legal.terms"
+                "onlyWith": "legal.terms"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35718,7 +35681,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35726,12 +35689,12 @@
               "id": "legal-withdraw",
               "data": {
                 "paras": [
-                  "{{quote.legal.withdrawal_info|此文本尚未撰写。}}"
+                  "{{legal.withdrawal_info|此文本尚未撰写。}}"
                 ],
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35743,7 +35706,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35764,7 +35727,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35871,7 +35834,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35880,10 +35843,10 @@
               "data": {
                 "text": "條款與條件",
                 "level": 2,
-                "onlyWith": "quote.legal.terms"
+                "onlyWith": "legal.terms"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35891,12 +35854,12 @@
               "id": "legal-terms",
               "data": {
                 "paras": [
-                  "{{quote.legal.terms}}"
+                  "{{legal.terms}}"
                 ],
-                "onlyWith": "quote.legal.terms"
+                "onlyWith": "legal.terms"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35908,7 +35871,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35916,12 +35879,12 @@
               "id": "legal-withdraw",
               "data": {
                 "paras": [
-                  "{{quote.legal.withdrawal_info|此文字尚未撰寫。}}"
+                  "{{legal.withdrawal_info|此文字尚未撰寫。}}"
                 ],
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35933,7 +35896,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {
@@ -35954,7 +35917,7 @@
                 "onlyWith": "practice.eu_on"
               },
               "showWhen": {
-                "var": "quote.legal.version"
+                "var": "legal.version"
               }
             },
             {

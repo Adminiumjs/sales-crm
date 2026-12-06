@@ -123,10 +123,8 @@ const TABLES: Record<string, { nullable: readonly string[] }> = {
       "pay_paid_at",
       "pay_provider",
       "pay_open",
-      // The legal texts a quote was accepted under, when, and whether the version was assumed: empty until it is accepted.
+      // The legal texts version the customer's page showed when they accepted: empty until then.
       "legal_version",
-      "terms_accepted_at",
-      "legal_assumed",
     ],
   },
   // A customer's "Cancel a contract" (plan 84). What she may leave out (which parts, her language), where she sent it from
