@@ -12,13 +12,14 @@
  * The band links the legal pages the business has written and, while it sells
  * to consumers in the EU, the withdrawal information and "Cancel a contract".
  */
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import { useI18n } from "../i18n/index.tsx";
 import { useAnnouncement, useBandLinks, useBrand, useFooter } from "../skin/build.ts";
-import { OwnSkin } from "../skin/kit.tsx";
+import { OwnSkin, SKIN } from "../skin/kit.tsx";
 import { follow, hrefOf } from "../skin/routes.ts";
 import { Slot } from "../skin/slot.tsx";
+import { wearBrand } from "./brand.ts";
 import { useRoute } from "./route.ts";
 import { useSite } from "./siteContext.tsx";
 
@@ -75,6 +76,11 @@ export function Frame({ screen, children }: { screen: string; children: ReactNod
   const brand = useBrand();
   const footer = useFooter();
   const announcement = useAnnouncement();
+  const { settings } = useSite();
+  // A business's own skin package, when one is worn, is the look instead (the kit's start-up wears it).
+  const look = SKIN.getState().skin === null ? settings.look : null;
+  // The look it picked (tokens only) and its accent held to AA over that look, while the customer side is drawn.
+  useEffect(() => wearBrand(look, { accent: settings.accent, accent_dark: settings.accent_dark }), [look, settings.accent, settings.accent_dark]);
   return (
     <OwnSkin view={screen} language={locale}>
       <div className="crm-site">

@@ -13,6 +13,7 @@
 import "../styles/customer-tokens.css";
 import "@adminiumjs/skin-kit/contract.css";
 import "../styles/customer.css";
+import "../styles/looks.css";
 
 import { createPublicClient } from "@adminiumjs/public-client";
 import type { Gate } from "@adminiumjs/public-client/gate";
