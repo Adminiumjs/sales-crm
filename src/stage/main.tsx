@@ -1,0 +1,45 @@
+/**
+ * THE VISUAL STAGE: the customer's side, drawn as it ships, against a played
+ * server (`world.ts`). Built by `npm run build:visual` into `dist-visual/` and
+ * shot by `e2e/visual/quote.visual.ts`; never part of a release build
+ * (`src/main.tsx` does not import it).
+ *
+ * The address says what to draw: `?state=` (a key of `SCRIPTS`), `lang=` (one
+ * of the app's eight locales). The theme is the browser's own (the page
+ * follows the device), so the spec sets it with `emulateMedia`.
+ */
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+
+import "../styles/tokens.css";
+import "../styles/base.css";
+import "../styles/customer.css";
+
+import CustomerApp, { type Opening } from "../customer/CustomerApp.tsx";
+import { DEFAULT_LOCALE, isLocaleTag } from "../i18n/locales.ts";
+import { MESSAGES, type MessageKey } from "../i18n/messages/index.ts";
+import { stageLink } from "./world.ts";
+
+const params = new URLSearchParams(window.location.search);
+const lang = params.get("lang");
+// The page reads its language once, as it starts: the stage writes it where the page looks first.
+if (isLocaleTag(lang)) window.localStorage.setItem("sales-crm-locale", lang);
+
+/** The page's own words for a key in the stage's language, `{name}`s filled: how the spec finds what to press. */
+const locale = isLocaleTag(lang) ? lang : DEFAULT_LOCALE;
+(window as unknown as { __stage: unknown }).__stage = {
+  t: (key: MessageKey, vars: Record<string, string | number> = {}): string =>
+    (MESSAGES[locale][key] ?? MESSAGES[DEFAULT_LOCALE][key] ?? key).replace(/\{(\w+)\}/g, (whole, name: string) => (name in vars ? String(vars[name]) : whole)),
+};
+
+const { link, returning } = stageLink(params.get("state") ?? "open");
+const opening: Opening = { link, paying: { returning, leave: () => undefined } };
+const open = (): Promise<Opening> => Promise.resolve(opening);
+
+const container = document.getElementById("root");
+if (!container) throw new Error("Missing #root");
+createRoot(container).render(
+  <StrictMode>
+    <CustomerApp open={open} />
+  </StrictMode>,
+);
