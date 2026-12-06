@@ -68,9 +68,8 @@ test("a customer with no account opens the link of Q-1002: the quote, its lines 
   await expect(page.getByRole("button", { name: "Decline" })).toBeVisible();
   await expect(page.locator(".crm-q-left")).toContainText("until Jul 30, 2026");
   // No menu, no sign-in, no name of anybody on the staff, no list price and no word of an approval.
-  // The only navigation is the legal band (the pages Adminium serves for the business), never a menu of the app.
-  await expect(page.getByRole("navigation")).toHaveCount(1);
-  await expect(page.getByRole("navigation")).toHaveAttribute("data-kit-band", "");
+  // No navigation: the sample's business has written no legal texts and sells to no consumer, so not even the legal band.
+  await expect(page.getByRole("navigation")).toHaveCount(0);
   for (const hidden of ["Dana", "Ivy", "Approved", "under list", "list price", "Fourth-floor desk rows"]) await expect(page.locator("body")).not.toContainText(hidden);
   expect(problems).toEqual([]);
   await picture(page, "1-customer-q1002");
