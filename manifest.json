@@ -23597,16 +23597,9 @@
               "formula": {
                 "if": [
                   {
-                    "or": [
-                      {
-                        "eq": [
-                          "sells_eu",
-                          true
-                        ]
-                      },
-                      {
-                        "isNull": "sells_eu"
-                      }
+                    "eq": [
+                      "sells_eu",
+                      true
                     ]
                   },
                   1,

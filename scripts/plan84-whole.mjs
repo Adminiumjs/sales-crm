@@ -169,7 +169,9 @@ const SETTINGS = [
   const [sellsEu, euOn] = euSettingsColumns({ switch: "sells_eu", country: null });
   const { nullable: _unsaid, ...sellsEuSaid } = sellsEu;
   put("settings", { ...sellsEuSaid, default: false }, after);
-  put("settings", euOn, "sells_eu");
+  // On only for the owner's yes (Q11): the kit's formula reads an empty switch as on (CRM-E1), and a row an earlier
+  // version or the sample wrote may hold none.
+  put("settings", { ...euOn, rules: { ...euOn.rules, formula: { if: [{ eq: ["sells_eu", true] }, 1, { div: [0, 0] }] } } }, "sells_eu");
 }
 
 // ── Adminium keeps the legal texts ──────────────────────────────────────────

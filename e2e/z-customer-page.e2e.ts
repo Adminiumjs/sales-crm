@@ -68,7 +68,9 @@ test("a customer with no account opens the link of Q-1002: the quote, its lines 
   await expect(page.getByRole("button", { name: "Decline" })).toBeVisible();
   await expect(page.locator(".crm-q-left")).toContainText("until Jul 30, 2026");
   // No menu, no sign-in, no name of anybody on the staff, no list price and no word of an approval.
-  await expect(page.getByRole("navigation")).toHaveCount(0);
+  // The only navigation is the legal band (the pages Adminium serves for the business), never a menu of the app.
+  await expect(page.getByRole("navigation")).toHaveCount(1);
+  await expect(page.getByRole("navigation")).toHaveAttribute("data-kit-band", "");
   for (const hidden of ["Dana", "Ivy", "Approved", "under list", "list price", "Fourth-floor desk rows"]) await expect(page.locator("body")).not.toContainText(hidden);
   expect(problems).toEqual([]);
   await picture(page, "1-customer-q1002");
@@ -169,7 +171,8 @@ test("Accept asks for a name, the server keeps it, and the rep's open quote turn
   // The link again, later: accepted, and nothing to press. A second Accept by a direct call is refused.
   await page.reload();
   await expect(page.getByRole("status")).toContainText("by Petra Lindqvist");
-  await expect(page.getByRole("button")).toHaveCount(0);
+  // Nothing left to press on the quote (the header keeps only the language menu).
+  await expect(page.locator("main").getByRole("button")).toHaveCount(0);
   const direct = await door(browser, code);
   expect((await direct.answer(first, { status: "accepted", accepted_name: "Somebody Else" })).status()).toBeGreaterThanOrEqual(400);
   expect((await direct.answer(first, { status: "declined" })).status()).toBeGreaterThanOrEqual(400);
