@@ -37,11 +37,12 @@ import { PageBoundary } from "../ui/boundary.tsx";
 import { QueueListProvider, QueuePill, useGuardedSignOut } from "../screens/crew/Offline.tsx";
 import { QueueProvider } from "../screens/crew/queue.tsx";
 import { LoadFailed } from "../ui/load.tsx";
+import { mountKey } from "../lib/mountKey.ts";
 
 const NARROW = 900;
 /** The design opens every group for a short menu, and only Selling for a long one. */
 const LONG_MENU = 16;
-const THEME_KEY = "sales-crm-theme";
+const THEME_KEY = mountKey("sales-crm-theme");
 
 function useNarrow(): boolean {
   const [narrow, setNarrow] = useState(() => window.innerWidth < NARROW);
