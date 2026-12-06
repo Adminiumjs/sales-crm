@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Sales CRM \u2014 an open-source sales-workspace example app for Adminium.",
+  "description": "Sales CRM — an open-source sales-workspace example app for Adminium.",
   "license": "AGPL-3.0-only",
   "scripts": {
     "dev": "vite",
@@ -26,7 +26,9 @@
     "stage:check": "node scripts/stage-manifest.mjs --check"
   },
   "dependencies": {
-    "@adminiumjs/public-client": "^0.3.76",
+    "@adminiumjs/legal-kit": "^0.3.91",
+    "@adminiumjs/public-client": "^0.3.91",
+    "@adminiumjs/skin-kit": "^0.3.91",
     "lucide-react": "^0.462.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

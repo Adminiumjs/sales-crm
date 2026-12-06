@@ -1,0 +1,103 @@
+/*
+ * The customer side's own tokens, over `tokens.css`: loaded by the customer
+ * build only (`main.tsx`, after `tokens.css` and `base.css`, before
+ * `customer.css`), so the staff side draws exactly as before.
+ *
+ * The names a skin may set are the kit's (`@adminiumjs/skin-kit` SKIN_TOKENS:
+ * the colours, `--border-control`, `--accent-2`, `--shadow`/`-md`/`-lg` over
+ * `--shadow-color`, `--radius-card/control/chip/pill/block`, the four faces).
+ * The type scale and the weights are the app's own (the kit's APP_TOKENS
+ * names, plus the steps in between the page uses), one token per value the
+ * quote page wrote as a literal before (no merges, so nothing moved). A corner
+ * the page drew two pixels off a token reads that token with the difference,
+ * so a look's corners carry it.
+ *
+ * Changed from `tokens.css`, each one declared in `e2e/visual/DECLARED-DIFFS.md`:
+ *  - a control's edge (`--border-control`) is #84848f / #8b8b96, 3:1 on every
+ *    ground (comp map O1; `--border-strong` was 1.1–1.5:1);
+ *  - the dark borders are the colours the translucent ones drew on a card
+ *    (#242429, #333337), as a kit colour is a hex;
+ *  - words on the danger fill are near-black in dark (white on #ff6b6b is
+ *    under 3:1).
+ */
+
+:root {
+  /* a control's edge, the second accent, the words on a filled danger */
+  --border-control: #84848f;
+  --accent-2: #4f46e5;
+  --accent-2-fg: #ffffff;
+  --on-danger: #ffffff;
+  --focus-ring: var(--accent);
+
+  /* the contract button (the quote's accept): the accent in force, the app's own face, the page's control corners */
+  --app-contract-bg: var(--accent);
+  --app-contract-fg: var(--accent-fg);
+  --app-contract-edge: transparent;
+  --app-contract-ring: var(--accent);
+  --app-contract-radius: var(--radius-control);
+
+  /* elevation and scrims */
+  --shadow-color: rgba(20, 20, 35, 0.13);
+  --scrim-photo: rgba(10, 10, 15, 0.6);
+  --scrim-fg: #ffffff;
+
+  /* faces: the app's own two, and the kit's four names a look may set */
+  --app-font-text: "Manrope", ui-sans-serif, system-ui, "Segoe UI", "Roboto", sans-serif;
+  --app-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", monospace;
+  --font-display: var(--app-font-text);
+  --font-heading: var(--app-font-text);
+  --font-text: var(--app-font-text);
+  --font-mono: var(--app-font-mono);
+  --font-sans: var(--font-text);
+
+  /* type: the kit's scale names, and the page's steps in between */
+  --text-2xs: 11px;
+  --text-xs: 11.5px;
+  --text-12: 12px;
+  --text-sm: 12.5px;
+  --text-13: 13px;
+  --text-md: 13.5px;
+  --text-14: 14px;
+  --text-base: 14.5px;
+  --text-15: 15px;
+  --text-lg: 17px;
+  --text-xl: 20px;
+  --text-21: 21px;
+  --text-2xl: 24px;
+  --text-3xl: 28px;
+  --text-4xl: 34px;
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
+
+  /* radii: the kit's five */
+  --radius-chip: 11px;
+  --radius-control: 12px;
+  --radius-card: 20px;
+  --radius-pill: 999px;
+  --radius-block: min(var(--radius-control), 14px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --border: #242429;
+    --border-strong: #333337;
+    --border-control: #8b8b96;
+    --accent-2: #99a5ff;
+    --accent-2-fg: #0f0f14;
+    --on-danger: #0f0f14;
+    --shadow-color: rgba(0, 0, 0, 0.6);
+  }
+}
+
+:root[data-theme="dark"] {
+  --border: #242429;
+  --border-strong: #333337;
+  --border-control: #8b8b96;
+  --accent-2: #99a5ff;
+  --accent-2-fg: #0f0f14;
+  --on-danger: #0f0f14;
+  --shadow-color: rgba(0, 0, 0, 0.6);
+}

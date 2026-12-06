@@ -22,6 +22,7 @@ import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type React
 import { appName } from "../i18n/ambient.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { noonOf, type Formatters } from "../lib/format.ts";
+import { AcceptButton } from "./law.tsx";
 import { afterPaying, payable, quoteFormatters, ranOut, type Answered, type CustomerLine, type CustomerQuote, type Opened, type PayOffer, type QuoteLink } from "./data.ts";
 
 /** How the page came to be open: by its link, or back from the pay page (`leave` sends the customer there). */
@@ -319,10 +320,7 @@ function Answer({ link, quote, until, onQuote, reread }: { link: QuoteLink; quot
           <button type="button" className="crm-q-btn" onClick={back} disabled={busy}>
             {t("customer.back")}
           </button>
-          <button type="submit" className="crm-q-btn" data-tone="accent" disabled={busy} aria-busy={busy}>
-            <Check size={15} aria-hidden="true" />
-            {busy ? t("customer.sending") : t("customer.accept.confirm")}
-          </button>
+          <AcceptButton busy={busy} />
         </div>
       </form>
     );

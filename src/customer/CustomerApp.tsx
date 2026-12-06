@@ -10,6 +10,10 @@
  * code the customer already holds, in this tab's own storage, gone with the
  * tab), and on the way back it opens that quote and looks for the payment.
  */
+import "../styles/customer-tokens.css";
+import "@adminiumjs/skin-kit/contract.css";
+import "../styles/customer.css";
+
 import { createPublicClient } from "@adminiumjs/public-client";
 import { useEffect, useState } from "react";
 

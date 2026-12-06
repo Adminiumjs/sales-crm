@@ -128,10 +128,17 @@ async function acceptStep(page: Page, name: string | null): Promise<void> {
   if (name !== null) await field.fill(name);
 }
 
+/** The contract press: the kit's button (`data-kit-contract`), its words the kit's own. */
+async function pressContract(page: Page): Promise<void> {
+  const button = page.locator("[data-kit-contract]");
+  await expect(button).toHaveCount(1);
+  await button.click();
+}
+
 /** The name typed and the quote accepted: the contract press. */
 async function acceptNow(page: Page): Promise<void> {
   await acceptStep(page, "Priya Raman");
-  await press(page, "customer.accept.confirm");
+  await pressContract(page);
 }
 
 /** "Decline" pressed: the confirm step. */
@@ -172,10 +179,10 @@ const STATES: State[] = [
 
   // Answering it
   { name: "accept-step", script: "open", at: "bottom", looks: [DARK, PHONE, PHONE_AR, PHONE_DE], reach: (p) => acceptStep(p, "Priya Raman") },
-  { name: "accept-empty", script: "open", at: "bottom", reach: async (p) => { await acceptStep(p, null); await press(p, "customer.accept.confirm"); await shows(p, "customer.name.needed"); } },
+  { name: "accept-empty", script: "open", at: "bottom", reach: async (p) => { await acceptStep(p, null); await pressContract(p); await shows(p, "customer.name.needed"); } },
   { name: "accept-refused", script: "answer-name", at: "bottom", looks: [PHONE_AR], reach: async (p) => { await acceptNow(p); await shows(p, "customer.name.refused"); } },
   { name: "accept-unreachable", script: "answer-unreachable", at: "bottom", reach: async (p) => { await acceptNow(p); await shows(p, "customer.answer.unreachable"); } },
-  { name: "accept-sending", script: "answer-wait", at: "bottom", busy: true, reach: async (p) => { await acceptNow(p); await shows(p, "customer.sending"); } },
+  { name: "accept-sending", script: "answer-wait", at: "bottom", busy: true, reach: async (p) => { await acceptNow(p); await expect(p.locator('[data-kit-contract][aria-busy="true"]')).toBeVisible(); } },
   { name: "decline-step", script: "open", at: "bottom", looks: [PHONE_AR], reach: declineStep },
   { name: "accepted-now", script: "answer-accepted", at: "bottom", reach: async (p) => { await acceptNow(p); await expect(p.locator('.crm-q-state[data-tone="pos"]')).toBeVisible(); } },
   { name: "thanks-deposit", script: "answer-deposit", at: "bottom", looks: [PHONE, PHONE_AR, PHONE_DE], reach: async (p) => { await acceptNow(p); await expect(p.getByTestId("pay-thanks")).toBeVisible(); } },

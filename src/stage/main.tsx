@@ -13,7 +13,6 @@ import { createRoot } from "react-dom/client";
 
 import "../styles/tokens.css";
 import "../styles/base.css";
-import "../styles/customer.css";
 
 import CustomerApp, { type Opening } from "../customer/CustomerApp.tsx";
 import { DEFAULT_LOCALE, isLocaleTag } from "../i18n/locales.ts";
