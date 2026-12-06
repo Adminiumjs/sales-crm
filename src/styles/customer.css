@@ -16,6 +16,14 @@
 .crm-slot-in {
   display: contents;
 }
+/*
+ * Inside a worn skin's slot the skin's own rules win: they sit in the kit's cascade layer, which the base sheet's
+ * element rules (a link's colour) would otherwise beat whatever their specificity.
+ */
+[data-kit-slot] a {
+  color: revert-layer;
+  text-decoration: revert-layer;
+}
 /* The quote's screens: one card. */
 .crm-q {
   flex: 1 0 auto;
@@ -60,6 +68,7 @@
   color: var(--accent-fg);
 }
 .crm-q-name {
+  font-family: var(--font-heading);
   font-size: var(--text-lg);
   font-weight: var(--weight-heavy);
   letter-spacing: -0.03em;
@@ -77,6 +86,7 @@
 }
 .crm-q-plain h1 {
   margin: 0;
+  font-family: var(--font-heading);
   font-size: var(--text-21);
   font-weight: var(--weight-heavy);
   letter-spacing: -0.03em;

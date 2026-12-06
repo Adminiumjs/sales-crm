@@ -32,8 +32,16 @@ function Seller(): ReactNode {
   if (name === "" && address === "") return null;
   return (
     <address className="crm-seller" data-legal="seller" aria-label={t("customer.seller")}>
-      {name === "" ? null : <b>{name}</b>}
-      {address === "" ? null : <span>{address}</span>}
+      {name === "" ? null : (
+        <b>
+          <bdi>{name}</bdi>
+        </b>
+      )}
+      {address === "" ? null : (
+        <span>
+          <bdi>{address}</bdi>
+        </span>
+      )}
     </address>
   );
 }

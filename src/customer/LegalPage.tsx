@@ -73,7 +73,11 @@ function ModelForm({ trader }: { trader: string }): ReactNode {
     <div className="crm-legal-form" role="group" aria-labelledby="crm-model-form">
       <h2 id="crm-model-form">{form.title}</h2>
       <p>{form.intro}</p>
-      <p>{form.to.replace("{to}", trader)}</p>
+      <p>
+        {form.to.split("{to}")[0]}
+        <bdi>{trader}</bdi>
+        {form.to.split("{to}")[1] ?? ""}
+      </p>
       {form.lines.map((line) => (
         <p key={line}>{line}</p>
       ))}
@@ -114,7 +118,9 @@ export function LegalPage({ page }: { page: Page }): ReactNode {
         {page === "legal-notice" && trader !== "" ? (
           <div className="crm-legal-text">
             <h2>{t("customer.legal.business")}</h2>
-            <p>{trader}</p>
+            <p>
+              <bdi>{trader}</bdi>
+            </p>
           </div>
         ) : null}
       </article>

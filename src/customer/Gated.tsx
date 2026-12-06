@@ -20,8 +20,16 @@ export function Gated({ gate }: { gate: Gate }): ReactNode {
       <p>{t("customer.gated.body")}</p>
       {phone === "" && email === "" ? null : (
         <p className="crm-q-reach">
-          {email === "" ? null : <a href={`mailto:${email}`}>{email}</a>}
-          {phone === "" ? null : <a href={`tel:${phone.replace(/[^\d+]/g, "")}`}>{phone}</a>}
+          {email === "" ? null : (
+            <a href={`mailto:${email}`}>
+              <bdi dir="ltr">{email}</bdi>
+            </a>
+          )}
+          {phone === "" ? null : (
+            <a href={`tel:${phone.replace(/[^\d+]/g, "")}`}>
+              <bdi dir="ltr">{phone}</bdi>
+            </a>
+          )}
         </p>
       )}
     </section>

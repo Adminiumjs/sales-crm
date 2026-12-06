@@ -88,7 +88,7 @@ function Footer({ line, lines, contact, t }: SlotProps["footer"]): ReactNode {
               <a key={c.to} href={c.to}>
                 <Icon size={13} aria-hidden="true" />
                 <span className="crm-sr-only">{mail ? t.email : t.phone} </span>
-                <span>{c.label}</span>
+                <bdi dir="ltr">{c.label}</bdi>
               </a>
             );
           })}

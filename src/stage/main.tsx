@@ -19,6 +19,7 @@ import { DEFAULT_LOCALE, isLocaleTag } from "../i18n/locales.ts";
 import { MESSAGES, type MessageKey } from "../i18n/messages/index.ts";
 import { mountKey } from "../lib/mountKey.ts";
 import { GATE } from "../customer/site.ts";
+import { bootSkin } from "../skin/kit.tsx";
 import { stageLink, stageSite } from "./world.ts";
 
 const params = new URLSearchParams(window.location.search);
@@ -39,7 +40,12 @@ const open = (): Promise<Opening> => Promise.resolve(opening);
 const site = stageSite(params);
 const gate = params.get("gate");
 if (gate === "closed" || gate === "sign-in" || gate === "not-member") GATE.set(gate);
-const readSite = () => Promise.resolve(site);
+/** A skin package the spec hands the stage (`window.__stageSkin`, the config's `skin` entry), worn before the first paint. */
+const skin = (window as unknown as { __stageSkin?: unknown }).__stageSkin;
+const readSite = async () => {
+  if (skin !== undefined) await bootSkin(skin);
+  return { ...site, skin };
+};
 
 const container = document.getElementById("root");
 if (!container) throw new Error("Missing #root");

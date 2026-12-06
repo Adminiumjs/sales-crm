@@ -85,6 +85,7 @@ const ONLINE = { online: true, test: false };
 export const SCRIPTS: Record<string, Script> = {
   opening: { open: "wait" },
   open: {},
+  "open-spec": { open: opened({ ...QUOTE, madeToSpec: true }) },
   "open-plain": { open: opened({ ...QUOTE, validUntil: null, taxRate: 0, tax: 0, total: SUBTOTAL, taxName: null, notes: "" }) },
   "ran-out": { open: opened(QUOTE, "2026-08-03") },
   "answer-wait": { answer: "wait" },
@@ -161,7 +162,13 @@ const SETTINGS: SiteSettings = { tagline: "Office furniture, wholesale", logo: n
 export function stageSite(params: URLSearchParams): Site {
   const none = params.get("legal") === "none";
   const legal = none ? { version: null, texts: {}, identity: null } : TEXTS;
-  const settings: SiteSettings = { ...(none ? { ...SETTINGS, tagline: null } : SETTINGS), euOn: params.get("eu") === "on", look: params.get("look") };
+  const settings: SiteSettings = {
+    ...(none ? { ...SETTINGS, tagline: null } : SETTINGS),
+    euOn: params.get("eu") === "on",
+    look: params.get("look"),
+    accent: params.get("accent"),
+    accent_dark: params.get("accentDark"),
+  };
   const withdraw = async (_form: WithdrawalForm): Promise<WithdrawalReceipt> => ({ number: "WD-1001", received_at: "2026-07-28T14:00:00Z" });
   return { settings, legal, takesVersion: !none, withdraw, reread: () => Promise.resolve(legal), skin: undefined };
 }
