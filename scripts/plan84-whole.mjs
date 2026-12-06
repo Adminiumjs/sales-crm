@@ -103,7 +103,7 @@ manifest.compatibility.minAdminiumVersion = "0.3.91";
 // ── Settings: the business, the page's look, the consumer switch ─────────────
 const LOOK_LABELS = {
   editorial: words("Editorial", "Editorial", "Éditorial", "Redaktionel", "Redakční", "تحريري", "杂志风", "雜誌風"),
-  ledger: words("Ledger", "Kontobuch", "Registre", "Protokol", "Účetní kniha", "دفتر الحسابات", "账簿", "帳簿"),
+  ledger: words("Ledger", "Kontobuch", "Grand livre", "Kontobog", "Účetní kniha", "دفتر الحسابات", "账簿", "帳簿"),
 };
 const SETTINGS = [
   {
