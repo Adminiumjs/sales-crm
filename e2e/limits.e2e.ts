@@ -32,6 +32,10 @@ test("sign-ins from one address are refused once spent, saying when they open ag
     else expect(res.status(), `try ${String(i + 1)}`).toBe(401);
   }
   expect(refused, "no 429 within twelve sign-ins").not.toBeNull();
-  expect(Date.parse(refused!.resetAt ?? "")).toBeGreaterThan(Date.now() - 5_000);
+  // When they open again, by the server's own clock (the stand runs on the sample's day, from `startedAt`): soon after.
+  const opens = Date.parse(refused!.resetAt ?? "");
+  const started = stand.startedAt === null ? Date.now() - 3_600_000 : Date.parse(stand.startedAt);
+  expect(opens, `resetAt ${String(refused!.resetAt)}`).toBeGreaterThan(started);
+  expect(opens - started).toBeLessThan(24 * 3_600_000);
   await request.dispose();
 });
