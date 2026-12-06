@@ -16,13 +16,14 @@
  * it (then the page says not to pay again), didn't finish, or the time on
  * that page ran out (then "Pay now" is offered again).
  */
-import { CalendarClock, CalendarX, Check, CheckCheck, CircleAlert, CircleCheck, CircleSlash, FlaskConical, Landmark, Layers, LoaderCircle, Lock, RotateCcw } from "lucide-react";
+import { CalendarClock, CalendarX, Check, CheckCheck, CircleAlert, CircleCheck, CircleSlash, FlaskConical, Landmark, LoaderCircle, Lock, RotateCcw } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 
-import { appName } from "../i18n/ambient.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { noonOf, type Formatters } from "../lib/format.ts";
-import { AcceptButton } from "./law.tsx";
+import { Frame } from "./Frame.tsx";
+import { AcceptButton, BeforeYouAccept } from "./law.tsx";
+import { useSiteValue } from "./siteContext.tsx";
 import { afterPaying, payable, quoteFormatters, ranOut, type Answered, type CustomerLine, type CustomerQuote, type Opened, type PayOffer, type QuoteLink } from "./data.ts";
 
 /** How the page came to be open: by its link, or back from the pay page (`leave` sends the customer there). */
@@ -34,25 +35,15 @@ export interface Paying {
 }
 const STAYING: Paying = { returning: false, leave: (payUrl) => window.location.assign(payUrl) };
 
-function Frame({ children }: { children: ReactNode }) {
-  const { t } = useI18n();
-  return (
-    <main className="crm-q">
-      <div className="crm-q-brand">
-        <span className="crm-q-mark" aria-hidden="true">
-          <Layers size={17} />
-        </span>
-        <span className="crm-q-name">{appName() ?? t("customer.brand")}</span>
-      </div>
-      {children}
-    </main>
-  );
+/** The quote's screens in the side's frame (`Frame.tsx`): header, seller, footer and legal band around them. */
+function QuoteFrame({ children }: { children: ReactNode }) {
+  return <Frame screen="quote">{children}</Frame>;
 }
 
 function Plain({ heading, body, again }: { heading: string; body: string; again?: () => void }) {
   const { t } = useI18n();
   return (
-    <Frame>
+    <QuoteFrame>
       <section className="crm-q-card crm-q-plain">
         <h1>{heading}</h1>
         <p>{body}</p>
@@ -62,7 +53,7 @@ function Plain({ heading, body, again }: { heading: string; body: string; again?
           </button>
         )}
       </section>
-    </Frame>
+    </QuoteFrame>
   );
 }
 
@@ -84,11 +75,11 @@ export function QuotePage({ link, paying = STAYING }: { link: QuoteLink; paying?
 
   if (opened === null) {
     return (
-      <Frame>
+      <QuoteFrame>
         <section className="crm-q-card crm-q-plain" aria-busy="true">
           <p role="status">{t("customer.opening")}</p>
         </section>
-      </Frame>
+      </QuoteFrame>
     );
   }
   if (opened.state === "open") {
@@ -124,7 +115,7 @@ function Quote({ link, paying, quote, lines, timeZone, today, onQuote, reread }:
   }, [link, accepted]);
 
   return (
-    <Frame>
+    <QuoteFrame>
       {offer?.test === true && accepted ? (
         <p className="crm-q-test" role="note" data-testid="pay-test">
           <FlaskConical size={16} aria-hidden="true" />
@@ -228,12 +219,13 @@ function Quote({ link, paying, quote, lines, timeZone, today, onQuote, reread }:
           )}
         </footer>
       </article>
-    </Frame>
+    </QuoteFrame>
   );
 }
 
 function Answer({ link, quote, until, onQuote, reread }: { link: QuoteLink; quote: CustomerQuote; until: string; onQuote: (quote: CustomerQuote) => void; reread: () => void }) {
   const { t } = useI18n();
+  const { site, setLegal } = useSiteValue();
   const nameId = useId();
   const errorId = useId();
   const [step, setStep] = useState<"ask" | "accept" | "decline">("ask");
@@ -263,6 +255,12 @@ function Answer({ link, quote, until, onQuote, reread }: { link: QuoteLink; quot
       setProblem(t("customer.answer.unreachable"));
       return;
     }
+    if (result.why === "moved") {
+      // The business published new legal texts meanwhile: show them, and ask for the press again.
+      void site.reread().then(setLegal);
+      setProblem(t("customer.legal.moved"));
+      return;
+    }
     // Its last day passed, or it was answered or replaced meanwhile: the page as the server now has it says which.
     reread();
   };
@@ -277,7 +275,7 @@ function Answer({ link, quote, until, onQuote, reread }: { link: QuoteLink; quot
     }
     setBusy(true);
     setProblem(null);
-    void link.answer(quote, "accepted", name).then(said);
+    void link.answer(quote, "accepted", name, site.legal.version).then(said);
   };
   const decline = (): void => {
     if (busy) return;
@@ -311,6 +309,7 @@ function Answer({ link, quote, until, onQuote, reread }: { link: QuoteLink; quot
           }}
         />
         <p className="crm-q-hint">{t("customer.name.hint", { number: quote.number })}</p>
+        <BeforeYouAccept quote={quote} />
         {problem === null ? null : (
           <p id={errorId} role="alert" className="crm-q-problem">
             {problem}

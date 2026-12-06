@@ -40,7 +40,8 @@ createServer((req, res) => {
     return;
   }
   const rel = normalize(decodeURIComponent(url.pathname.slice(BASE.length))).replace(/^(\.\.[/\\])+/, "");
-  const path = rel === "" || rel === "." ? PAGE : file(join(ROOT, rel));
+  // A path with no extension is one of the side's own addresses (a legal page, "Cancel a contract"): the page.
+  const path = rel === "" || rel === "." || extname(rel) === "" ? PAGE : file(join(ROOT, rel));
   if (path === null) {
     res.writeHead(404).end();
     return;

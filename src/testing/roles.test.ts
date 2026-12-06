@@ -565,7 +565,7 @@ describe("the app brings nine roles", () => {
   });
 
   it("lets the CRM admin and the sales manager change only a cancellation's quote, its check and their note", () => {
-    for (const key of ["admin", "sales-manager"]) {
+    for (const key of ["admin", "sales-manager"] as const) {
       expect(role(key).permissions, key).toContain("table:@withdrawals:update");
       expect((role(key).limits as Record<string, { writable?: string[] }> | undefined)?.["withdrawals"]?.writable, key).toEqual(["order_id", "checked", "staff_note"]);
     }

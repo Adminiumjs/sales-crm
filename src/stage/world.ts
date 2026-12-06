@@ -12,6 +12,7 @@
  * open until Thu 30 Jul; "today" is Tue 28 Jul in New York. Nothing here is
  * ever in a customer's bundle: `main.tsx` never imports this folder.
  */
+import type { LegalTexts, Site, SiteSettings, WithdrawalForm, WithdrawalReceipt } from "../customer/site.ts";
 import type { CustomerLine, CustomerQuote, Opened, PayState, QuoteLink, Started, Answered } from "../customer/data.ts";
 
 /** Today where the business is, by the server's clock. */
@@ -54,6 +55,7 @@ export const QUOTE: CustomerQuote = {
   payDue: 0,
   payPaidAt: null,
   payOpen: false,
+  madeToSpec: false,
 };
 
 const ACCEPTED_AT = new Date("2026-07-28T13:42:00Z");
@@ -134,4 +136,32 @@ export function stageLink(state: string): { link: QuoteLink; returning: boolean 
     payState: () => settle(script.payState ?? "none"),
   };
   return { link, returning: script.returning === true };
+}
+
+// ── the side around the quote (`../customer/site.ts`), played ───────────────
+
+/** The business's texts as it wrote them in Studio › Legal texts (sample words, version 3). */
+const TEXTS: LegalTexts = {
+  version: 3,
+  identity: { name: "Meridian Office Furniture Ltd", address: "40 Wharf Road, Larkhill LH2 9QA", email: "quotes@meridian.example", phone: "+44 20 7946 0142" },
+  texts: {
+    legal_notice: "Meridian Office Furniture Ltd (sample)\n\nRegistered in England and Wales, company number 01234567 (sample).\n\nVAT number GB 123 4567 89 (sample).\n\nDirector: Dana Whitlock (sample).",
+    privacy: "## What we keep\n\nThe name you type when you accept a quote, the address the quote was sent to, and what you paid. We keep them to do the work and for the records the law asks for.\n\n## Your rights\n\nAsk us at quotes@meridian.example for a copy of what we hold, or to correct it.",
+    terms: "## Prices\n\nPrices are as on the quote, until its last day.\n\n## Delivery and fitting\n\nWe agree a day with you after you accept. Fitting is on weekdays, 8:00 to 17:00.\n\n## Paying\n\nThe deposit the quote asks for is due on acceptance; the rest when the work is done.",
+    withdrawal_info: "## Right of withdrawal\n\nYou have the right to withdraw from this contract within 14 days without giving any reason (sample text: the business writes its own).",
+  },
+};
+
+const SETTINGS: SiteSettings = { tagline: "Office furniture, wholesale", logo: null, accent: null, accent_dark: null, look: null, euOn: false };
+
+/**
+ * The side the stage plays, from the address: `legal=none` (a business that wrote nothing yet: no seller, no band),
+ * `eu=on` (it sells to consumers in the EU), `look=` (a built-in look), `gate=` (the surface's gate).
+ */
+export function stageSite(params: URLSearchParams): Site {
+  const none = params.get("legal") === "none";
+  const legal = none ? { version: null, texts: {}, identity: null } : TEXTS;
+  const settings: SiteSettings = { ...(none ? { ...SETTINGS, tagline: null } : SETTINGS), euOn: params.get("eu") === "on", look: params.get("look") };
+  const withdraw = async (_form: WithdrawalForm): Promise<WithdrawalReceipt> => ({ number: "WD-1001", received_at: "2026-07-28T14:00:00Z" });
+  return { settings, legal, takesVersion: !none, withdraw, reread: () => Promise.resolve(legal), skin: undefined };
 }

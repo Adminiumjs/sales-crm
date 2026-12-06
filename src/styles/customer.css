@@ -1,15 +1,53 @@
-/* The customer's quote page (`customer/QuotePage.tsx`): one card, no frame around it. */
-.crm-q {
+/*
+ * The customer side (`customer/`): one column, its frame around the screen. The header and the footer are slots
+ * (`skin/`; their wrappers are `display: contents`), the seller and the legal band the page's own. A skin's CSS reads
+ * the column as the container `quote`.
+ */
+.crm-site {
+  container: quote / inline-size;
+  display: flex;
+  flex-direction: column;
   min-block-size: 100vh;
   max-inline-size: 780px;
   margin-inline: auto;
-  padding: 40px 20px 120px;
+  padding: 40px 20px 40px;
+  color: var(--fg);
+}
+.crm-slot-in {
+  display: contents;
+}
+/* The quote's screens: one card. */
+.crm-q {
+  flex: 1 0 auto;
+  padding-block-end: 80px;
   color: var(--fg);
 }
 .crm-q-brand {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
+}
+.crm-q-brand-in {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 0;
+}
+.crm-q-brand-text {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+.crm-q-tagline {
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+}
+.crm-q-mark img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  border-radius: inherit;
 }
 .crm-q-mark {
   display: flex;
@@ -320,8 +358,11 @@
   color: var(--fg-muted);
 }
 @media (max-width: 639px) {
+  .crm-site {
+    padding: 24px 16px 32px;
+  }
   .crm-q {
-    padding: 24px 16px 80px;
+    padding-block-end: 56px;
   }
   .crm-q-head,
   .crm-q-lines,
@@ -525,4 +566,321 @@
   line-height: 1.6;
   color: var(--fg-muted);
   text-wrap: pretty;
+}
+
+/* The seller (W6): the business as its legal texts name it, right under the header, outside every slot. */
+.crm-seller {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-block-start: 10px;
+  font-size: var(--text-sm);
+  font-style: normal;
+  line-height: 1.5;
+  color: var(--fg-muted);
+}
+.crm-seller b {
+  font-weight: var(--weight-bold);
+  color: var(--fg);
+}
+/* The language host. */
+.crm-lang {
+  position: relative;
+  flex-shrink: 0;
+}
+.crm-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+}
+.crm-icon-btn:focus-visible,
+.crm-lang-item:focus-visible,
+.crm-band a:focus-visible,
+.crm-q-fold summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.crm-lang-menu {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: calc(100% + 6px);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 180px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+.crm-lang-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-block-size: 40px;
+  padding-inline: 10px;
+  border: 0;
+  border-radius: calc(var(--radius-control) - 4px);
+  background: transparent;
+  color: var(--fg);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+.crm-lang-item[aria-checked="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+/* The footer (a slot) and the legal band (the page's own), at the foot of the column. */
+.crm-q-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding-block: 16px 4px;
+  border-block-start: 1px solid var(--border);
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+}
+.crm-q-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.crm-q-contact a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 24px;
+  color: var(--fg-muted);
+}
+.crm-q-lines-own {
+  display: flex;
+  flex-direction: column;
+}
+.crm-sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.crm-band ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  padding: 12px 0 0;
+  list-style: none;
+}
+.crm-band a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 24px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--fg-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.crm-band a[aria-current="page"] {
+  color: var(--fg);
+  text-decoration: none;
+}
+.crm-q-announce p {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  background: var(--accent-soft);
+  font-size: var(--text-md);
+  color: var(--fg);
+}
+/* Before the accept: what to read, the no-withdrawal line, the legal guarantee and how the contract is made. */
+.crm-q-law {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-block-start: 14px;
+}
+.crm-q-read {
+  margin: 0;
+  font-size: var(--text-13);
+  line-height: 1.6;
+  color: var(--fg-muted);
+}
+.crm-q-read a,
+.crm-legal-text a,
+.crm-q-reach a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.crm-q-nowd {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: var(--warn-soft);
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+  color: var(--fg);
+}
+.crm-q-fold {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+.crm-q-fold summary {
+  display: flex;
+  align-items: center;
+  min-block-size: 40px;
+  padding-inline: 12px;
+  font-size: var(--text-13);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+.crm-q-fold > p,
+.crm-q-fold .crm-legal-text {
+  margin: 0;
+  padding: 0 12px 12px;
+  font-size: var(--text-13);
+  line-height: 1.6;
+  color: var(--fg-muted);
+}
+.crm-q-fold > p + p {
+  padding-block-start: 0;
+}
+/* A legal page and "Cancel a contract". */
+.crm-q-back {
+  margin-block-start: 22px;
+}
+.crm-q-back + .crm-q-card {
+  margin-block-start: 14px;
+}
+[dir="rtl"] .crm-q-flip {
+  transform: scaleX(-1);
+}
+.crm-legal {
+  padding: 28px 28px 30px;
+}
+.crm-legal-title {
+  margin: 6px 0 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-21);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.03em;
+}
+.crm-legal-text {
+  margin-block-start: 14px;
+  font-size: var(--text-14);
+  line-height: 1.65;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+.crm-legal-text h2,
+.crm-legal-text h3,
+.crm-legal-text h4,
+.crm-legal-form h2 {
+  margin: 20px 0 6px;
+  font-size: var(--text-15);
+  font-weight: var(--weight-bold);
+}
+.crm-legal-text p,
+.crm-legal-form p {
+  margin: 8px 0 0;
+}
+.crm-legal-text ul,
+.crm-legal-text ol {
+  margin: 8px 0 0;
+  padding-inline-start: 22px;
+}
+.crm-legal-form {
+  margin-block-start: 22px;
+  padding: 16px 18px 18px;
+  border: 1px dashed var(--border-control);
+  border-radius: var(--radius-control);
+  font-size: var(--text-14);
+  line-height: 1.6;
+}
+.crm-legal-form h2 {
+  margin-block-start: 0;
+}
+.crm-legal-fine {
+  margin: 10px 0 0;
+  font-size: var(--text-13);
+  line-height: 1.6;
+  color: var(--fg-muted);
+}
+.crm-legal-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-block: 18px;
+}
+.crm-field .crm-q-problem {
+  margin-block-start: 6px;
+}
+.crm-legal-scope {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.crm-tick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 32px;
+  font-size: var(--text-14);
+  font-weight: var(--weight-semibold);
+}
+.crm-tick input {
+  inline-size: 18px;
+  block-size: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.crm-legal-check {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 18px;
+  margin: 18px 0;
+  font-size: var(--text-14);
+}
+.crm-legal-check dt {
+  font-weight: var(--weight-bold);
+  color: var(--fg-muted);
+}
+.crm-legal-check dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.crm-q-reach {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+@media (max-width: 639px) {
+  .crm-legal {
+    padding: 22px 18px 24px;
+  }
+  .crm-legal-check {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .crm-legal-check dd {
+    margin-block-end: 8px;
+  }
 }

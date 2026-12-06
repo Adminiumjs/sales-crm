@@ -15,6 +15,7 @@ export const CUSTOMER_SHEETS = ["customer.css"];
 /** What stays a literal, and why. */
 const ALLOWED: Record<string, string> = {
   "font-family: inherit": "a number column's head takes the head row's face",
+  "border-radius: inherit": "a logo takes its tile's corners",
 };
 
 const read = (f: string) => readFileSync(join(process.cwd(), "src/styles", f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");

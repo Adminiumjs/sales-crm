@@ -17,12 +17,14 @@ import "../styles/base.css";
 import CustomerApp, { type Opening } from "../customer/CustomerApp.tsx";
 import { DEFAULT_LOCALE, isLocaleTag } from "../i18n/locales.ts";
 import { MESSAGES, type MessageKey } from "../i18n/messages/index.ts";
-import { stageLink } from "./world.ts";
+import { mountKey } from "../lib/mountKey.ts";
+import { GATE } from "../customer/site.ts";
+import { stageLink, stageSite } from "./world.ts";
 
 const params = new URLSearchParams(window.location.search);
 const lang = params.get("lang");
 // The page reads its language once, as it starts: the stage writes it where the page looks first.
-if (isLocaleTag(lang)) window.localStorage.setItem("sales-crm-locale", lang);
+if (isLocaleTag(lang)) window.localStorage.setItem(mountKey("sales-crm-locale"), lang);
 
 /** The page's own words for a key in the stage's language, `{name}`s filled: how the spec finds what to press. */
 const locale = isLocaleTag(lang) ? lang : DEFAULT_LOCALE;
@@ -34,11 +36,15 @@ const locale = isLocaleTag(lang) ? lang : DEFAULT_LOCALE;
 const { link, returning } = stageLink(params.get("state") ?? "open");
 const opening: Opening = { link, paying: { returning, leave: () => undefined } };
 const open = (): Promise<Opening> => Promise.resolve(opening);
+const site = stageSite(params);
+const gate = params.get("gate");
+if (gate === "closed" || gate === "sign-in" || gate === "not-member") GATE.set(gate);
+const readSite = () => Promise.resolve(site);
 
 const container = document.getElementById("root");
 if (!container) throw new Error("Missing #root");
 createRoot(container).render(
   <StrictMode>
-    <CustomerApp open={open} />
+    <CustomerApp open={open} site={readSite} />
   </StrictMode>,
 );
