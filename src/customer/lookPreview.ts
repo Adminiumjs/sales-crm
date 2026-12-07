@@ -12,7 +12,7 @@
 import { createPreviewHost, startPreview, type PreviewHost, type PreviewShape, type PreviewTab, type PreviewWindow } from "@adminiumjs/skin-kit/preview";
 import { useSyncExternalStore } from "react";
 
-import { isLook } from "./looks.ts";
+import { isLook, OWN_LOOK_ID, type ServedLook } from "./looks.ts";
 import type { SiteSettings } from "./site.ts";
 
 /** The settings the "Quote page" tab changes: the look, the line under the name, the logo and the accent pair. */
@@ -73,6 +73,17 @@ export const usePreview = (): Preview | null =>
 
 /** The saved settings with a preview's values over them, in this tab only. */
 export const previewed = (settings: SiteSettings, shown: Preview | null): SiteSettings => (shown === null ? settings : { ...settings, ...shown.values });
+
+/**
+ * The look the page wears, before any skin package: a preview tab's unsaved one while it carries one (the owner's,
+ * in this tab), else the one the served config names for this page load (a preview or throwaway server's), else the
+ * saved choice. The app's own is null.
+ */
+export function lookWorn(saved: SiteSettings, shown: Preview | null, served: ServedLook | null = null): string | null {
+  if (shown !== null && "look" in shown.values) return shown.values.look ?? null;
+  if (served !== null) return served === OWN_LOOK_ID ? null : served;
+  return saved.look;
+}
 
 let tab: PreviewTab | null = null;
 

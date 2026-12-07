@@ -14,6 +14,10 @@
  *  - the surface's gate (the engine's module, 0.3.91): closed, or for
  *    signed-in or invited customers only. Nobody signs in here, so behind any
  *    gate the page says so; the legal pages and "Cancel a contract" stay open.
+ *  - a look the config names for this page load (`look`, a preview or
+ *    throwaway server's, plan 86 K2): the app's own or a built-in one, worn
+ *    over the saved choice and kept nowhere; an id the page does not offer is
+ *    passed over.
  *
  * An install on an older version of the app serves none of these: the page
  * then draws as it always did (no band, no seller, no consumer parts).
@@ -24,6 +28,7 @@ import { useSyncExternalStore } from "react";
 
 import { resolveSurfaceConfig } from "../publicConfig.ts";
 import { configBase } from "../staffConnection.ts";
+import { servedLookOf, type ServedLook } from "./looks.ts";
 
 export type LegalKind = "legal_notice" | "privacy" | "terms" | "withdrawal_info";
 
@@ -81,6 +86,11 @@ export interface Site {
   reread: () => Promise<LegalTexts>;
   /** The install's own skin package as its config hands it (`skin`), for the kit's start-up; none for most. */
   skin: unknown;
+  /**
+   * A look the config names for this page load (`look`, a preview or throwaway server's, plan 86 K2): worn over the
+   * saved choice, kept nowhere; a preview tab's unsaved look and a skin package still win. Absent: the saved choice.
+   */
+  look?: ServedLook;
 }
 
 export const EMPTY_SITE: Site = { settings: NO_SETTINGS, legal: NO_LEGAL, takesVersion: false, withdraw: null, reread: () => Promise.resolve(NO_LEGAL), skin: undefined };
@@ -127,10 +137,13 @@ export async function loadSite(): Promise<Site> {
   }
   GATE.set(gateOfSurface(surfaceOf(served?.["surface"])));
   const skin = served?.["skin"];
+  // A preview or throwaway server's look for this page load (plan 86 K2): one the page offers, or none; kept nowhere.
+  const look = servedLookOf(served?.["look"]);
+  const passed = { skin, ...(look === null ? {} : { look }) };
   const config = await resolveSurfaceConfig().catch(() => null);
-  if (config === null) return { ...EMPTY_SITE, skin };
+  if (config === null) return { ...EMPTY_SITE, ...passed };
   const client = createPublicClient({ baseUrl: config.baseUrl, publishableKey: config.publishableKey, onSurfaceRefused: GATE.refused });
-  if (client === null) return { ...EMPTY_SITE, skin };
+  if (client === null) return { ...EMPTY_SITE, ...passed };
   const tables = config.tables ?? {};
   try {
     const own = await client.config();
@@ -155,8 +168,8 @@ export async function loadSite(): Promise<Site> {
             }
           };
     // The quote's own key says whether it takes the version (`quoteLink` reads that config); the side's says the texts are kept.
-    return { settings: settingsOf(settings as Row | null), legal: legalOf(legal), takesVersion: own.legal !== undefined, withdraw, reread, skin };
+    return { settings: settingsOf(settings as Row | null), legal: legalOf(legal), takesVersion: own.legal !== undefined, withdraw, reread, ...passed };
   } catch {
-    return { ...EMPTY_SITE, skin };
+    return { ...EMPTY_SITE, ...passed };
   }
 }

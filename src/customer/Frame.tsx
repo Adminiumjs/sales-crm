@@ -22,7 +22,7 @@ import { Slot } from "../skin/slot.tsx";
 import { Eye } from "lucide-react";
 
 import { wearBrand } from "./brand.ts";
-import { askMakeLive, closePreview, previewed, usePreview } from "./lookPreview.ts";
+import { askMakeLive, closePreview, lookWorn, previewed, usePreview } from "./lookPreview.ts";
 import { useRoute } from "./route.ts";
 import { useSite } from "./siteContext.tsx";
 
@@ -112,9 +112,12 @@ export function Frame({ screen, children }: { screen: string; children: ReactNod
   const brand = useBrand();
   const footer = useFooter();
   const announcement = useAnnouncement();
-  const settings = previewed(useSite().settings, usePreview());
-  // A business's own skin package, when one is worn, is the look instead (the kit's start-up wears it).
-  const look = SKIN.getState().skin === null ? settings.look : null;
+  const site = useSite();
+  const shown = usePreview();
+  const settings = previewed(site.settings, shown);
+  // A business's own skin package, when one is worn, is the look instead (the kit's start-up wears it); else a preview
+  // tab's unsaved look, the served config's for this page load, or the saved one (`lookWorn`).
+  const look = SKIN.getState().skin === null ? lookWorn(site.settings, shown, site.look ?? null) : null;
   // The look it picked (tokens only) and its accent held to AA over that look, while the customer side is drawn.
   useEffect(() => wearBrand(look, { accent: settings.accent, accent_dark: settings.accent_dark }), [look, settings.accent, settings.accent_dark]);
   return (

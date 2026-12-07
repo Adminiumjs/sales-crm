@@ -11,6 +11,18 @@ export type LookId = (typeof LOOK_IDS)[number];
 
 export const isLook = (value: unknown): value is LookId => typeof value === "string" && (LOOK_IDS as readonly string[]).includes(value);
 
+/**
+ * The app's own look, as a served config names it: the saved setting holds it as no value at all (`look` null), so a
+ * preview or throwaway server that wants it shown over a saved Editorial or Ledger names it `own`.
+ */
+export const OWN_LOOK_ID = "own";
+
+/** A look a served config may name (`look`, plan 86 K2): the app's own, or a built-in one by its stored id. */
+export type ServedLook = typeof OWN_LOOK_ID | LookId;
+
+/** The served config's `look`: one the page offers, or nothing (an unknown id, a non-string or "" is passed over). */
+export const servedLookOf = (value: unknown): ServedLook | null => (value === OWN_LOOK_ID || isLook(value) ? value : null);
+
 /** The app's own colours, light and dark, as the customer build's sheets set them. */
 export const OWN_LOOK: HoldLook = {
   "tokens": {
