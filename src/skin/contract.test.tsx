@@ -80,7 +80,7 @@ describe("the quote page's skin contract", () => {
   it("is a contract the kit reads", () => {
     expect(contractProblems(contract)).toEqual([]);
     const parsed = parseContract(contract);
-    expect([parsed.app, parsed.contract, parsed.kit, parsed.container]).toEqual(["crm", "1.1", "1.1", "quote"]);
+    expect([parsed.app, parsed.contract, parsed.kit, parsed.container]).toEqual(["crm", "1.2", "1.2", "quote"]);
   });
 
   it("names what the page's own code draws (the kit's conformance check)", () => {
@@ -165,11 +165,27 @@ describe("the quote page's skin contract", () => {
     // Each stack's own face: its first family (the rest are the system's fallbacks).
     const named = [...own.matchAll(/--app-font-(?:text|mono):\s*"([^"]+)"/g)].map((m) => m[1]!);
     expect([...new Set(named)].sort()).toEqual([...contract.reservedFaces].sort());
-    // The tint is the accent at 10% (light) and 12% (dark) over its ground: measured at the darker share.
+    // The tint is the accent at 10% (light) and 12% (dark) over its ground; 1.2 (kit 1.2) derives it per theme so.
     expect(tokens).toMatch(/--accent-soft:\s*color-mix\(in srgb, var\(--accent\) 10%, transparent\)/);
     expect(tokens).toMatch(/--accent-soft:\s*color-mix\(in srgb, var\(--accent\) 12%, transparent\)/);
-    expect(contract.derived).toEqual({ "--accent-soft": ["--accent", "--surface", 12] });
+    expect(contract.derived).toEqual({ "--accent-soft": ["--accent", "--surface", { light: 10, dark: 12 }] });
     expect(contract.aaPairs).toEqual([{ fg: "--accent", on: "--accent-soft", need: 4.5 }]);
+  });
+
+  it("pins the contract button's corner to the page's own control corner, whatever corners a skin sets", () => {
+    const own = readFileSync(join(root, "src", "styles", "customer-tokens.css"), "utf8");
+    expect(own).toMatch(/--app-contract-radius:\s*var\(--radius-control\);/);
+    const control = /--radius-control:\s*(\d+px);/.exec(own)?.[1];
+    expect(contract.contractRadius).toBe(control);
+    expect(contract.contractRadius).toBe("12px");
+  });
+
+  it("names no page title and no price in any slot: no heading, no together", () => {
+    const props = (spec: PropSpec): PropSpec[] => [spec, ...Object.values(spec.props ?? {}).flatMap(props), ...(spec.of === undefined ? [] : props(spec.of))];
+    for (const [id, slot] of Object.entries(contract.slots)) {
+      expect(slot.together, id).toBeUndefined();
+      for (const spec of Object.values(slot.props).flatMap(props)) expect(spec.heading, id).toBeUndefined();
+    }
   });
 
   it("fits a business's own skin package (Fernlight, `skins/fernlight/`), and refuses one that reaches past it", () => {
@@ -224,7 +240,7 @@ describe("the quote page's skin contract", () => {
     const manifest = buildManifest();
     expect(manifest.frontends.find((f) => f.side === "customer")?.skin).toEqual({ contract: contract.contract });
     expect(manifest.frontends.find((f) => f.side === "staff")?.skin).toBeUndefined();
-    expect((read("whole/manifest.json") as Manifest).frontends.find((f) => f.side === "customer")?.skin).toEqual({ contract: "1.1" });
+    expect((read("whole/manifest.json") as Manifest).frontends.find((f) => f.side === "customer")?.skin).toEqual({ contract: "1.2" });
   });
 });
 
