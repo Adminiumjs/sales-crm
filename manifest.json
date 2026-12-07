@@ -17,7 +17,7 @@
     "crm"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.3.91",
+    "minAdminiumVersion": "0.3.93",
     "engines": [
       "postgres",
       "mysql",
@@ -49519,7 +49519,7 @@
       },
       "instances": true,
       "skin": {
-        "contract": "1.1"
+        "contract": "1.2"
       }
     }
   ],

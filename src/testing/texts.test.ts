@@ -38,7 +38,7 @@ for (const [name, raw] of [
       const result = validateManifest(raw);
       expect(result.ok ? [] : result.issues).toEqual([]);
       // The legal texts (plan 84) lift the floor past the text words' own.
-      expect(doc.compatibility.minAdminiumVersion).toBe("0.3.91");
+      expect(doc.compatibility.minAdminiumVersion).toBe("0.3.93");
       expect(compareSemver(doc.compatibility.minAdminiumVersion, SMS_WORDS_FLOOR)).toBeGreaterThanOrEqual(0);
       // Exactly the words this app says: people's phones, the roles' grants, the replies switch and the form's box.
       const words = [...new Set(installFloorWords(raw).map((one) => one.word))].filter((word) => ["people.phone", "roles.texts", "textReplies", "textTemplates", "publicAccess.textConsent", "outbox.channels"].includes(word));
