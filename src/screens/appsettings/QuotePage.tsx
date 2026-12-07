@@ -10,13 +10,16 @@
  *    address); an accent per theme, held so its words stay readable (the colour the page will show is drawn beside
  *    it). Preview opens the quote page in a new tab with the unsaved values, marked "Preview: not live", through the
  *    skin kit's handshake (`customer/lookPreview.ts`); "Make it live" there saves here.
+ *  - A SKIN PACKAGE WORN: when the business's own skin package is worn on the quote page (`skinPackage.ts`), the look
+ *    card says so over the look it offers: chosen in Studio › Skins, or chosen by the server's admin for every business
+ *    (then only someone who manages Studio can change it), with a link to Studio's Skins for someone who may open it.
  *  - SELLING TO CONSUMERS IN THE EU: off as shipped (every customer a business, as the app always assumed). On, the
  *    quote page adds the withdrawal information, the legal guarantee and "Cancel a contract", and the acceptance
  *    e-mail carries them.
  *  - LEGAL TEXTS: what Adminium still needs for this install, in Studio's own words (legal-kit's `legalNeedLines`).
  */
 import { legalNeedLines } from "@adminiumjs/legal-kit";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { heldAccent } from "../../customer/brand.ts";
 import { customerAddress, LOOK_COLUMNS, lookHost, type LookValues } from "../../customer/lookPreview.ts";
@@ -27,6 +30,7 @@ import type { StaffSession } from "../../staffSession.ts";
 import { Loaded, LoadFailed, Skeleton, useCoalesced, useLive, useLoad } from "../../ui/load.tsx";
 import type { SettingsRow } from "./data.ts";
 import { AskLine, Card, Chips, useSaveSettings, type Rights } from "./parts.tsx";
+import { mayOpenStudioSkins, readSkinPackage, type WornPackage } from "./skinPackage.ts";
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const LOOKS = [
@@ -46,7 +50,36 @@ const LOOK_TEXTS = [
   ["accent_dark", "aset.look.accentDark", 7],
 ] as const;
 
+/** Each look by name, as the sentence about a worn skin package names it ("worn over {skin}"). */
+const LOOK_NAMES: Record<string, MessageKey> = { "": "aset.skin.over.own", editorial: "aset.look.editorial", ledger: "aset.look.ledger" };
+
 type Needs = Parameters<typeof legalNeedLines>[0];
+
+/**
+ * The business's own skin package, worn on the quote page over the look picked here: chosen in Studio › Skins, or by
+ * the server's admin for every business. Nothing while none is worn. `studio`: this person may open Studio's Skins (the
+ * link shows only then).
+ */
+export function SkinPackageNote({ pkg, look, studio }: { pkg: WornPackage | null; look: string; studio: boolean }): ReactNode {
+  const t = useT();
+  if (pkg === null) return null;
+  const skin = t(LOOK_NAMES[look] ?? "aset.skin.over.own");
+  return (
+    <AskLine icon={<Icon name="layers" size={15} />}>
+      <span data-figure="skin-package" data-set={pkg.server ? "server" : undefined}>
+        {t(pkg.server ? "aset.skin.server" : "aset.skin.worn", { skin, name: pkg.name })}
+        {studio ? (
+          <>
+            {" "}
+            <a className="crm-ast-link" href="/studio/add-ons#skins" target="_blank" rel="noopener" data-action="open-studio-skins">
+              {t("aset.skin.open")}
+            </a>
+          </>
+        ) : null}
+      </span>
+    </AskLine>
+  );
+}
 
 /** The columns this tab reads, apart from the rest of Settings: an install still on an older version has none of them, and only this tab says so. */
 const PAGE_COLUMNS = ["id", "business_name", "business_address", "tagline", "logo", "accent", "accent_dark", "look", "sells_eu"];
@@ -77,6 +110,8 @@ export function QuotePageSettings({ session, rights }: { session: StaffSession; 
   const { save, busy } = useSaveSettings(session, row, soon);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [needs, setNeeds] = useState<Needs>(null);
+  const [pkg, setPkg] = useState<WornPackage | null>(null);
+  const [studio, setStudio] = useState(false);
   const can = rights.all && row !== null;
   useEffect(() => {
     let live = true;
@@ -85,6 +120,23 @@ export function QuotePageSettings({ session, rights }: { session: StaffSession; 
       live = false;
     };
   }, [session, row]);
+  // The business's own skin package, as its customers' page reads it; then, only once one is worn, whether to link to Studio.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    let live = true;
+    void readSkinPackage(customerAddress(window.location.pathname, window.location.origin)).then((worn) => live && setPkg(worn));
+    return () => {
+      live = false;
+    };
+  }, [session]);
+  useEffect(() => {
+    if (pkg === null) return;
+    let live = true;
+    void mayOpenStudioSkins(session).then((may) => live && setStudio(may));
+    return () => {
+      live = false;
+    };
+  }, [session, pkg]);
   // A read of the row ends the drafts it answers.
   useEffect(() => {
     if (row === null) return;
@@ -174,6 +226,7 @@ export function QuotePageSettings({ session, rights }: { session: StaffSession; 
                   )
                 }
               >
+                <SkinPackageNote pkg={pkg} look={drafts["look"] ?? valueOf(settings, "look")} studio={studio} />
                 <Chips<string>
                   label={t("aset.look.label")}
                   options={LOOKS.map((one) => ({ key: one.key, label: t(one.label) }))}
