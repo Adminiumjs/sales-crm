@@ -126,7 +126,8 @@ export function watch(page: Page): string[] {
 export const column = (page: Page, stageId: number) => page.locator(`[data-kit-part="board"] [data-board-column="${String(stageId)}"]`);
 /** A board card in `scope`, found by its title line: the card is named by all it shows (title, amount, who, when), not its title alone. */
 export const cardWithin = (scope: Page | Locator, title: string) =>
-  scope.locator("[data-board-card]").filter({ has: scope.locator('[data-part="board-card-title"]').getByText(title, { exact: true }) });
+  // The inner locator is matched inside each card, so it is built from the page, not from `scope`.
+  scope.locator("[data-board-card]").filter({ has: ("page" in scope ? scope.page() : scope).locator('[data-part="board-card-title"]').getByText(title, { exact: true }) });
 export const card = (page: Page, title: string) => cardWithin(page.locator('[data-kit-part="board"]'), title);
 export const cardsIn = (page: Page, stageId: number): Promise<string[]> =>
   column(page, stageId).locator("[data-board-card]").evaluateAll((cards) => cards.map((one) => one.querySelector('[data-part="board-card-title"]')?.textContent ?? ""));
