@@ -8,6 +8,23 @@
     "Manrope",
     "JetBrains Mono"
   ],
+  "looks": [
+    {
+      "id": "own",
+      "name": "The app's own",
+      "author": "the Sales CRM authors"
+    },
+    {
+      "id": "editorial",
+      "name": "Editorial",
+      "author": "the Sales CRM authors"
+    },
+    {
+      "id": "ledger",
+      "name": "Ledger",
+      "author": "the Sales CRM authors"
+    }
+  ],
   "derived": {
     "--accent-soft": [
       "--accent",
