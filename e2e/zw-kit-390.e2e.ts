@@ -15,7 +15,7 @@
 import type { Page } from "@playwright/test";
 
 import { expect, picture, test } from "./fixtures.ts";
-import { csrf, dealNamed, putDealBack, rows, STAFF } from "./helpers.ts";
+import { cardWithin, csrf, dealNamed, putDealBack, rows, STAFF } from "./helpers.ts";
 import { bubble, mapServer, openTerritory, pinOf, pins, territoryRow } from "./territory-helpers.ts";
 
 const PHONE = { viewport: { width: 390, height: 844 } };
@@ -51,7 +51,7 @@ test("the board on Pipeline at 390: the board scrolls inside itself, the page ne
     expect(await scroller.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
     expect((await kit.locator(`[data-board-column="${String(discovery.id)}"]`).boundingBox())!.width).toBeLessThan(390);
 
-    const chairs = kit.getByRole("button", { name: "Edit-suite chairs", exact: true });
+    const chairs = cardWithin(kit, "Edit-suite chairs");
     await chairs.focus();
     await page.keyboard.press("Enter");
     await expect(chairs).toHaveAttribute("aria-grabbed", "true");

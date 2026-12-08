@@ -124,8 +124,12 @@ export function watch(page: Page): string[] {
 }
 
 export const column = (page: Page, stageId: number) => page.locator(`[data-kit-part="board"] [data-board-column="${String(stageId)}"]`);
-export const card = (page: Page, title: string) => page.locator('[data-kit-part="board"]').getByRole("button", { name: title, exact: true });
-export const cardsIn = (page: Page, stageId: number): Promise<string[]> => column(page, stageId).locator("[data-board-card]").evaluateAll((cards) => cards.map((one) => one.getAttribute("aria-label") ?? ""));
+/** A board card in `scope`, found by its title line: the card is named by all it shows (title, amount, who, when), not its title alone. */
+export const cardWithin = (scope: Page | Locator, title: string) =>
+  scope.locator("[data-board-card]").filter({ has: scope.locator('[data-part="board-card-title"]').getByText(title, { exact: true }) });
+export const card = (page: Page, title: string) => cardWithin(page.locator('[data-kit-part="board"]'), title);
+export const cardsIn = (page: Page, stageId: number): Promise<string[]> =>
+  column(page, stageId).locator("[data-board-card]").evaluateAll((cards) => cards.map((one) => one.querySelector('[data-part="board-card-title"]')?.textContent ?? ""));
 
 /** A box once it has stopped moving: read, wait a frame, read again, until two reads agree (a board that is still scrolling or laying out moves under the pointer). */
 async function settledBox(target: Locator): Promise<{ x: number; y: number; width: number; height: number }> {

@@ -18,7 +18,7 @@
 import type { APIRequestContext, Locator, Page } from "@playwright/test";
 
 import { expect, picture, test } from "./fixtures.ts";
-import { csrf, dealNamed, inArabic, minuteOut, rows, STAFF, watch, type Data, unfoldMenu } from "./helpers.ts";
+import { card as boardCard, csrf, dealNamed, inArabic, minuteOut, rows, STAFF, watch, type Data, unfoldMenu } from "./helpers.ts";
 import { room as freshMinute } from "./p12-helpers.ts";
 
 interface Made {
@@ -80,7 +80,7 @@ test("Dana opens a deal from her board: the room, with the ledger's figures and 
   const page = await context.newPage();
   const problems = watch(page);
   await page.goto(`${STAFF}pipeline`);
-  await page.locator('[data-kit-part="board"]').getByRole("button", { name: "Fourth-floor desk rows", exact: true }).click();
+  await boardCard(page, "Fourth-floor desk rows").click();
   await page.getByRole("dialog", { name: "Fourth-floor desk rows" }).getByRole("link", { name: "Open the deal room" }).click();
   const d1 = await dealNamed(context.request, data, "Fourth-floor desk rows");
   await expect(page).toHaveURL(new RegExp(`/apps/crm/staff/deals/${String(d1.id)}$`));
@@ -523,7 +523,7 @@ test("Read-only reads the room with nothing to press, the marketer's address is 
   const page = await graceContext.newPage();
   const problems = watch(page);
   await page.goto(`${STAFF}pipeline`);
-  await page.locator('[data-kit-part="board"]').getByRole("button", { name: "Fourth-floor desk rows", exact: true }).click();
+  await boardCard(page, "Fourth-floor desk rows").click();
   await page.getByRole("dialog", { name: "Fourth-floor desk rows" }).getByRole("link", { name: "Open the deal room" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Fourth-floor desk rows");
   await expect(page.getByTestId("room-amount")).toHaveText("£52,800");

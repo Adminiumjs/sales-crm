@@ -10,7 +10,7 @@
 import type { APIRequestContext } from "@playwright/test";
 
 import { expect, picture, test } from "./fixtures.ts";
-import { csrf, dealNamed, inArabic, rows, STAFF, watch, type Data, unfoldMenu } from "./helpers.ts";
+import { card, csrf, dealNamed, inArabic, rows, STAFF, watch, type Data, unfoldMenu } from "./helpers.ts";
 
 interface VisitRow {
   id: number;
@@ -576,7 +576,7 @@ test("from the board's look at a deal, a visit is booked on that deal", async ({
   await room(context.request, data, 100);
   const page = await context.newPage();
   await page.goto(`${STAFF}pipeline`);
-  await page.locator('[data-kit-part="board"]').getByRole("button", { name: "Records-room lockers", exact: true }).click();
+  await card(page, "Records-room lockers").click();
   const look = page.getByRole("dialog", { name: "Records-room lockers" });
   await look.getByRole("link", { name: "Book a visit" }).click();
   await expect(page).toHaveURL(/\/staff\/visits$/);
@@ -588,7 +588,7 @@ test("from the board's look at a deal, a visit is booked on that deal", async ({
   // Read-only is offered no such way in.
   const reader = await (await as("grace")).newPage();
   await reader.goto(`${STAFF}pipeline`);
-  await reader.locator('[data-kit-part="board"]').getByRole("button", { name: "Records-room lockers", exact: true }).click();
+  await card(reader, "Records-room lockers").click();
   await expect(reader.getByRole("dialog", { name: "Records-room lockers" })).toBeVisible();
   await expect(reader.getByRole("dialog", { name: "Records-room lockers" }).getByRole("link", { name: "Book a visit" })).toHaveCount(0);
 });
