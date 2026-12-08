@@ -125,8 +125,8 @@ type Reply = Awaited<ReturnType<AdminiumServer['inject']>>;
 const POSTGRES_URL = process.env.TEST_POSTGRES_URL || undefined;
 const MYSQL_URL = process.env.TEST_MYSQL_URL || undefined;
 const APP = process.env.CRM_APP ?? `${process.env.HOME}/Work/lanes/p67-app`;
-const NEXT = '0.2.11';
-const ALL_RELEASES = ['0.2.0', '0.2.1', '0.2.2', '0.2.3', '0.2.4', '0.2.5', '0.2.6', '0.2.7', '0.2.8', '0.2.9', '0.2.10'] as const;
+const NEXT = '0.2.12';
+const ALL_RELEASES = ['0.2.0', '0.2.1', '0.2.2', '0.2.3', '0.2.4', '0.2.5', '0.2.6', '0.2.7', '0.2.8', '0.2.9', '0.2.10', '0.2.11'] as const;
 /** The releases this run updates from: every one, or those `CRM_UPDATE_FROM` names. */
 const ONLY = (process.env.CRM_UPDATE_FROM ?? '').split(',').filter(Boolean);
 const RELEASES = ALL_RELEASES.filter((one) => ONLY.length === 0 || ONLY.includes(one));
@@ -629,6 +629,8 @@ for (const [dialect, reachable] of LEGS) {
       const has29 = since('0.2.9');
       /** 0.2.10 already has the website form's box for texts. */
       const has210 = since('0.2.10');
+      /** 0.2.11 already has the legal texts, the consumer switch and the page's look: 0.2.12 asks nothing more. */
+      const has211 = since('0.2.11');
       const installedAddOns = before;
       const nextAddOns = after;
 
@@ -877,13 +879,13 @@ for (const [dialect, reachable] of LEGS) {
         // From every release: the CRM admin may write and publish the app's legal texts (`legal:@:edit`), and the quote
         // link shows whether a quote is made to the customer's specification. Before 0.2.6 also: the customer's link shows
         // what a quote asks, and what was paid and is left; the CRM admin and the sales manager may refund.
-        expect(reasons.filter((one) => one !== 'roleTables').sort()).toEqual(['PUBLIC_WIDER', 'ROLE_GRANTS_ADDED']);
+        expect(reasons.filter((one) => one !== 'roleTables').sort()).toEqual(has211 ? [] : ['PUBLIC_WIDER', 'ROLE_GRANTS_ADDED']);
         // (Each named by its role's slug in the workspace: the app's key, then the role's.)
-        expect((grantsAsked.legalGrants ?? []).map((grant) => grant.role)).toEqual(['crm-admin']);
+        expect((grantsAsked.legalGrants ?? []).map((grant) => grant.role)).toEqual(has211 ? [] : ['crm-admin']);
         expect((grantsAsked.refundGrants ?? []).map((grant) => grant.role).sort()).toEqual(has26 ? [] : ['crm-admin', 'crm-sales-manager']);
-        expect(widened.map((entry) => entry.ref.startsWith('crm_quotes'))).toEqual([true]);
-        expect(widened[0]!.columns).toContain('made_to_spec');
-        if (has26) expect(widened[0]!.columns).toEqual(['made_to_spec']);
+        expect(widened.map((entry) => entry.ref.startsWith('crm_quotes'))).toEqual(has211 ? [] : [true]);
+        if (!has211) expect(widened[0]!.columns).toContain('made_to_spec');
+        if (has26 && !has211) expect(widened[0]!.columns).toEqual(['made_to_spec']);
         // 0.2.8 holds every grant of an add-on's table already.
         if (has28) expect(reasons).not.toContain('roleTables');
         else expect(reasons).toContain('roleTables');
@@ -975,7 +977,7 @@ for (const [dialect, reachable] of LEGS) {
         // the business sells to no consumer in the EU, as every install updated is: the switch arrives off).
         expect(ids).toEqual(
           [
-            ...LEGAL_DERIVED,
+            ...(has211 ? [] : LEGAL_DERIVED),
             ...(has26 ? [] : PAY_DERIVED),
             ...(has23
               ? []
@@ -1083,7 +1085,7 @@ for (const [dialect, reachable] of LEGS) {
         // quote "made to spec" off and no legal texts version; no company a private person; no outbox
         // row a cancellation's.
         const TEXTS = has210 ? [] : ['enquiries.text_ok'];
-        const COMPANY = [...(has29 ? [] : ['companies.about', 'companies.company_number', 'companies.phone']), ...TEXTS, ...LEGAL_PLAIN].sort();
+        const COMPANY = [...(has29 ? [] : ['companies.about', 'companies.company_number', 'companies.phone']), ...TEXTS, ...(has211 ? [] : LEGAL_PLAIN)].sort();
         expect(COMPANY.filter((one) => ids.includes(one))).toEqual(COMPANY);
         if (has26) expect(ids).toEqual(COMPANY);
         else if (has24) expect(ids).toEqual([...COMPANY, ...PAY_PLAIN].sort());

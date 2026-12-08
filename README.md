@@ -7,7 +7,7 @@ and its own language: the install's currency, the business's time zone and worki
 person's language as they chose it in Adminium.
 
 It runs inside Adminium: its screens read and write through the signed-in person's own session,
-so every figure on them is what the server answers that person. It needs Adminium 0.3.91 or newer.
+so every figure on them is what the server answers that person. It needs Adminium 0.3.93 or newer.
 
 ## What installs
 
@@ -210,6 +210,21 @@ mail mode the people are `<name>@crm.stand` and the sample's addresses end `.sta
 The tests check the manifest against Adminium's own validator, a copy of which is in
 `src/testing/manifest/`; `node scripts/sync-manifest-validator.mjs` takes a fresh copy from
 `ADMINIUM_REPO`.
+
+## Updating to 0.2.12
+
+0.2.12 needs Adminium 0.3.93: update Adminium first, then the app. It changes no table, asks the owner to allow nothing
+and keeps every row.
+
+- **Any licence for a skin.** A skin that uses only the published skin contract may be under any licence (an additional
+  permission under AGPL section 7). Each built-in skin's token, face-list and word files are MIT.
+- **The quote page's settings say who chose the skin package.** When a skin package is worn, or the server's admin chose
+  it, Settings › Quote page says so over the look.
+- **Skin contract 1.2.** The contract minor pins the accept button's corner and tints the accent per theme, and lists the
+  built-in looks (the app's own, Editorial and Ledger), so a skin package can name them. A skin written for 1.1 fits as it
+  is.
+- **A built-in look named by the server.** When the served configuration names one of the built-in looks, the customer's
+  quote page wears it for that load.
 
 ## Updating to 0.2.11
 
