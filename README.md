@@ -211,6 +211,29 @@ The tests check the manifest against Adminium's own validator, a copy of which i
 `src/testing/manifest/`; `node scripts/sync-manifest-validator.mjs` takes a fresh copy from
 `ADMINIUM_REPO`.
 
+## Updating to 0.2.13
+
+0.2.13 needs Adminium 0.3.99 or later (0.2.12 needed 0.3.93): update Adminium first, then the app. It updates an install
+of 0.2.12 in place, changes no table, asks the owner to allow nothing and keeps every row, setting and skin as it was.
+Every word reads as it did.
+
+- **The app's words can be changed on the server.** In Studio › Translations, any word the staff screens, the customer's
+  quote page or the app's labels show can be changed, for this install or for every install, and the change stays when
+  the app is updated. A label that reads differently in two places, such as a table's name in the plural or a menu link,
+  is changed in each place on its own.
+- **The server's languages.** A language the server adds is offered on the staff screens and on the customer's quote
+  page, and a person who chose it in Adminium opens the app in it. A word nobody has written in that language yet reads
+  in English.
+- **The box for texts stays as written.** The words a customer says yes to texts by ("Text me about my enquiry") cannot
+  be changed in the app's eight languages, because the yes is kept with them; in a language the server adds they read
+  what was written there.
+- **The legal lines stay the law's.** The accept button, the guarantee, the no-withdrawal line, the model withdrawal
+  form and the "Cancel a contract" buttons keep their wording in the app's eight languages. In a language the server
+  adds they read the words written there, else English, as do the steps to a contract and the legal pages' names.
+- **Words that count in French and Czech.** They take the forms each language uses for a number (three in French, four
+  in Czech), so a translator writes each one; every count shows as it did.
+- **A lighter quote page.** The customer's quote page no longer carries the staff screens' words, so it loads less.
+
 ## Updating to 0.2.12
 
 0.2.12 needs Adminium 0.3.93: update Adminium first, then the app. It changes no table, asks the owner to allow nothing

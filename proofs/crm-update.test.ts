@@ -125,8 +125,8 @@ type Reply = Awaited<ReturnType<AdminiumServer['inject']>>;
 const POSTGRES_URL = process.env.TEST_POSTGRES_URL || undefined;
 const MYSQL_URL = process.env.TEST_MYSQL_URL || undefined;
 const APP = process.env.CRM_APP ?? `${process.env.HOME}/Work/lanes/p67-app`;
-const NEXT = '0.2.12';
-const ALL_RELEASES = ['0.2.0', '0.2.1', '0.2.2', '0.2.3', '0.2.4', '0.2.5', '0.2.6', '0.2.7', '0.2.8', '0.2.9', '0.2.10', '0.2.11'] as const;
+const NEXT = '0.2.13';
+const ALL_RELEASES = ['0.2.0', '0.2.1', '0.2.2', '0.2.3', '0.2.4', '0.2.5', '0.2.6', '0.2.7', '0.2.8', '0.2.9', '0.2.10', '0.2.11', '0.2.12'] as const;
 /** The releases this run updates from: every one, or those `CRM_UPDATE_FROM` names. */
 const ONLY = (process.env.CRM_UPDATE_FROM ?? '').split(',').filter(Boolean);
 const RELEASES = ALL_RELEASES.filter((one) => ONLY.length === 0 || ONLY.includes(one));
@@ -629,7 +629,7 @@ for (const [dialect, reachable] of LEGS) {
       const has29 = since('0.2.9');
       /** 0.2.10 already has the website form's box for texts. */
       const has210 = since('0.2.10');
-      /** 0.2.11 already has the legal texts, the consumer switch and the page's look: 0.2.12 asks nothing more. */
+      /** 0.2.11 already has the legal texts, the consumer switch and the page's look: 0.2.12 and 0.2.13 ask nothing more. */
       const has211 = since('0.2.11');
       const installedAddOns = before;
       const nextAddOns = after;
