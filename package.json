@@ -7,13 +7,13 @@
   "license": "AGPL-3.0-only",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "npm run manifest && tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "test": "vitest run --dir src",
     "build:surface:staff": "VITE_ADMINIUM_SURFACE_SIDE=staff tsc -b && VITE_ADMINIUM_SURFACE_SIDE=staff vite build --base=/apps/crm/staff/ --outDir dist-surface/crm/staff",
     "build:surface:customer": "VITE_ADMINIUM_SURFACE_SIDE=customer tsc -b && VITE_ADMINIUM_SURFACE_SIDE=customer vite build --base=/apps/crm/customer/ --outDir dist-surface/crm/customer",
-    "build:surface": "npm run build:surface:staff && npm run build:surface:customer",
+    "build:surface": "npm run manifest && npm run build:surface:staff && npm run build:surface:customer",
     "dev:hosted": "VITE_ADMINIUM_SURFACE_SIDE=staff vite",
     "e2e": "npm run build:surface && playwright test",
     "e2e:limits": "CRM_STAND_RATE_SCALE=1 playwright test limits",
@@ -24,7 +24,9 @@
     "stand:down": "node e2e/stand.mjs down",
     "proofs": "node scripts/run-proofs.mjs",
     "stage": "node scripts/stage-manifest.mjs",
-    "stage:check": "node scripts/stage-manifest.mjs --check"
+    "stage:check": "node scripts/stage-manifest.mjs --check",
+    "words": "node scripts/words/convert.mjs",
+    "manifest": "node scripts/words/convert.mjs && node scripts/stage-manifest.mjs"
   },
   "dependencies": {
     "@adminiumjs/legal-kit": "^0.4.0-rc.0",
