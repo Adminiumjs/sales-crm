@@ -16,6 +16,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
+import { preloadChangedWords } from "../i18n/index.tsx";
 import { setWeekStart } from "../lib/format.ts";
 import { connectStaffSession, LostReply, StaffError, type StaffSession } from "../staffSession.ts";
 
@@ -47,6 +48,9 @@ export function useBoot(open: () => Promise<StaffSession> = connectStaffSession)
             .then((page) => setWeekStart(page.rows[0]?.week_starts))
             .catch(() => undefined);
         }
+        // The words people changed in Adminium for the language the screens open in, before the first frame (none
+        // asked when the config names no folder; a failed ask is no change).
+        await preloadChangedWords(session.config.locale ?? null);
         if (!gone) setBoot({ state: "ready", session });
       },
       (error: unknown) => {

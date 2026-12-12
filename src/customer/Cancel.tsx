@@ -10,12 +10,11 @@
  * The browser's check is the legal kit's (`checkWithdrawal`); Adminium holds the stored row to the same rules and its
  * answer wins.
  */
-import { checkWithdrawal, WITHDRAWAL_BUTTONS, type FieldProblem, type WithdrawField } from "@adminiumjs/legal-kit";
+import { checkWithdrawal, kitSetIn, WITHDRAWAL_BUTTONS, type FieldProblem, type WithdrawField } from "@adminiumjs/legal-kit";
 import { LoaderCircle, Send } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 
 import { useI18n } from "../i18n/index.tsx";
-import { kitLocale } from "./legal.ts";
 import { BackToQuote, NotFoundCard } from "./LegalPage.tsx";
 import { SiteError, type WithdrawalReceipt } from "./site.ts";
 import { useSite } from "./siteContext.tsx";
@@ -32,7 +31,7 @@ const ORDER: WithdrawField[] = ["name", "order_ref", "which", "email"];
 const BLANK: Values = { name: "", order_ref: "", scope: "all", which: "", email: "" };
 
 export function Cancel(): ReactNode {
-  const { t, locale } = useI18n();
+  const { t, locale, legal } = useI18n();
   const site = useSite();
   const id = useId();
   const [values, setValues] = useState<Values>(BLANK);
@@ -43,7 +42,8 @@ export function Cancel(): ReactNode {
   const withdraw = site.withdraw;
   if (!site.settings.euOn || withdraw === null) return <NotFoundCard />;
   const business = site.legal.identity?.name?.trim() ?? "";
-  const buttons = WITHDRAWAL_BUTTONS[kitLocale(locale)];
+  // The kit's own in its languages; in a language the server added, its English under the words written there.
+  const buttons = kitSetIn(WITHDRAWAL_BUTTONS, "withdrawalButtons", locale, legal);
 
   const words = (problem: FieldProblem): string =>
     problem === "missing" ? t("customer.cancel.missing") : problem === "too-long" ? t("customer.cancel.tooLong") : problem === "digits" ? t("customer.cancel.digits") : problem === "email" ? t("customer.cancel.badEmail") : t("customer.cancel.plain");

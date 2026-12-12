@@ -13,14 +13,19 @@
  * whole forms nothing new.
  *
  * Never natively disabled: while the answer is on its way it is `aria-busy`.
+ *
+ * The kit's words go through its resolver (`kitSetIn`), each set named here so the page carries only these: in the
+ * kit's eight languages its own, locked whatever anyone wrote; in a language the server added (Adminium 0.3.99), the
+ * kit's English with the words a person wrote there laid over it (from `_words/legal`, by the kit's ids). The steps
+ * of the contract are the kit's builder, and read English in such a language.
  */
-import { buttonWords, contractSteps, GUARANTEE, NO_WITHDRAWAL } from "@adminiumjs/legal-kit";
+import { BUTTON_WORDS, contractSteps, GUARANTEE, kitSetIn, NO_WITHDRAWAL } from "@adminiumjs/legal-kit";
 import { ContractButton } from "@adminiumjs/skin-kit/react";
 import { Check, LoaderCircle } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 
 import { useI18n } from "../i18n/index.tsx";
-import { isLocaleTag, LOCALE_TAGS } from "../i18n/locales.ts";
+import { LOCALE_TAGS } from "../i18n/locales.ts";
 import type { CustomerQuote } from "./data.ts";
 import { kitLocale, pageName, written } from "./legal.ts";
 import { LegalBlocks } from "./LegalPage.tsx";
@@ -28,16 +33,19 @@ import type { LegalPage } from "./route.ts";
 import { hrefOf } from "./route.ts";
 import { useSite } from "./siteContext.tsx";
 
-/** The kit's words for accepting a quote, in the page's language (English where the kit has none). */
-export function acceptWords(locale: string): string {
-  return buttonWords("acceptQuote", isLocaleTag(locale) ? locale : "en-US");
+/**
+ * The kit's words for accepting a quote, in the page's language: the kit's own in its languages, else its English
+ * under the words written on the server (`written`, by the kit's ids).
+ */
+export function acceptWords(locale: string, written: Readonly<Record<string, string>> = {}): string {
+  return kitSetIn(BUTTON_WORDS, "buttons", locale, written).acceptQuote;
 }
 
 export function AcceptButton({ busy }: { busy: boolean }): ReactNode {
-  const { locale } = useI18n();
+  const { locale, legal } = useI18n();
   return (
     <ContractButton type="submit" className="crm-q-contract" busy={busy} icon={busy ? <LoaderCircle size={15} aria-hidden="true" className="crm-q-spin" /> : <Check size={15} aria-hidden="true" />}>
-      {acceptWords(locale)}
+      {acceptWords(locale, legal)}
     </ContractButton>
   );
 }
@@ -51,14 +59,14 @@ export function AcceptButton({ busy }: { busy: boolean }): ReactNode {
  *  - "How your contract is made" (the kit's `contractSteps`, Art. 246c EGBGB), folded: for every customer.
  */
 export function BeforeYouAccept({ quote }: { quote: CustomerQuote }): ReactNode {
-  const { t, locale } = useI18n();
+  const { t, locale, legal } = useI18n();
   const site = useSite();
   const kit = kitLocale(locale);
   const eu = site.settings.euOn;
   const pages: LegalPage[] = (["terms", "privacy"] as const).filter((page) => written(site.legal, page));
   if (eu && !quote.madeToSpec) pages.push("withdrawal");
   const steps = contractSteps("acceptQuote", kit, { email: true, stored: true, languages: LOCALE_TAGS });
-  const guarantee = GUARANTEE[kit];
+  const guarantee = kitSetIn(GUARANTEE, "guarantee", locale, legal);
   return (
     <div className="crm-q-law" data-legal="before-accept">
       {pages.length === 0 ? null : (
@@ -76,7 +84,7 @@ export function BeforeYouAccept({ quote }: { quote: CustomerQuote }): ReactNode 
       )}
       {eu && quote.madeToSpec ? (
         <p className="crm-q-nowd" data-legal="no-withdrawal">
-          {NO_WITHDRAWAL[kit].madeToDesign}
+          {kitSetIn(NO_WITHDRAWAL, "noWithdrawal", locale, legal).madeToDesign}
         </p>
       ) : null}
       {eu ? (

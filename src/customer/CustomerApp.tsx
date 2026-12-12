@@ -19,7 +19,7 @@ import { createPublicClient } from "@adminiumjs/public-client";
 import type { Gate } from "@adminiumjs/public-client/gate";
 import { useEffect, useMemo, useState } from "react";
 
-import { I18nProvider } from "../i18n/index.tsx";
+import { I18nProvider, preloadChangedWords } from "../i18n/index.tsx";
 import { mountKey } from "../lib/mountKey.ts";
 import { resolveSurfaceConfig } from "../publicConfig.ts";
 import { configBase } from "../staffConnection.ts";
@@ -181,13 +181,12 @@ export default function CustomerApp({ open = openLink, site: readSite = startSit
     };
   }, [open, onQuote]);
   const value = useMemo<SiteValue | null>(() => (site === null ? null : { site, setLegal: (legal) => setSite((was) => (was === null ? was : { ...was, legal })) }), [site]);
-  return (
+  // The provider starts once the side's config is read: a language the server added is one the page may open in.
+  return value === null ? null : (
     <I18nProvider>
-      {value === null ? null : (
-        <SiteContext.Provider value={value}>
-          <Screen route={route} gate={gate} opening={opening} />
-        </SiteContext.Provider>
-      )}
+      <SiteContext.Provider value={value}>
+        <Screen route={route} gate={gate} opening={opening} />
+      </SiteContext.Provider>
     </I18nProvider>
   );
 }
@@ -230,6 +229,9 @@ function Screen({ route, gate, opening }: { route: Route; gate: Gate | null; ope
 /** A real start: the side as Adminium serves it, and its skin worn before the first paint. */
 async function startSite(): Promise<Site> {
   const site = await loadSite();
+  // The words people changed in Adminium for the language the page opens in, before the first frame (none asked when
+  // the config names no folder; a failed ask is no change).
+  await preloadChangedWords();
   await bootSkin(site.skin);
   // A tab the staff side opened to preview an unsaved look: its values, from that window only, on this origin only.
   startLookPreview([window.location.origin]);

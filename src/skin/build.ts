@@ -2,11 +2,11 @@
  * The slots' props, built from what the side already reads (`../customer/site.ts`): the business as its legal texts
  * name it, its look's line and logo, and the legal pages written. Nothing here reads a row a slot is not given.
  */
-import { WITHDRAWAL_BUTTONS } from "@adminiumjs/legal-kit";
+import { kitSetIn, WITHDRAWAL_BUTTONS } from "@adminiumjs/legal-kit";
 
 import { appName } from "../i18n/ambient.ts";
 import { useI18n } from "../i18n/index.tsx";
-import { bandLinks, kitLocale, type BandLink } from "../customer/legal.ts";
+import { bandLinks, type BandLink } from "../customer/legal.ts";
 import { previewed, usePreview } from "../customer/lookPreview.ts";
 import { useSite } from "../customer/siteContext.tsx";
 import type { Brand, SlotInput, Target } from "./props.ts";
@@ -41,10 +41,10 @@ export function useFooter(): SlotInput<"footer"> {
 
 /** The band's links (and the footer's read-only `legal`): the pages written, and the consumer pages while they show. */
 export function useBandLinks(): BandLink[] {
-  const { locale } = useI18n();
+  const { locale, legal } = useI18n();
   const site = useSite();
-  // "Cancel a contract" in the kit's locked words (§ 356a BGB).
-  return bandLinks(site.settings, site.legal, site.withdraw !== null, WITHDRAWAL_BUTTONS[kitLocale(locale)].start, locale);
+  // "Cancel a contract" in the kit's locked words (§ 356a BGB); in a language the server added, the words written there.
+  return bandLinks(site.settings, site.legal, site.withdraw !== null, kitSetIn(WITHDRAWAL_BUTTONS, "withdrawalButtons", locale, legal).start, locale);
 }
 
 /** The owner's one line above the header: none until the business's look gives it one. */

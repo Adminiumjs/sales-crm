@@ -14,7 +14,7 @@
 import { useMemo } from "react";
 
 import { useI18n, useT } from "../../i18n/index.tsx";
-import { isLocaleTag, LOCALES } from "../../i18n/locales.ts";
+import { nativeName } from "../../i18n/locales.ts";
 import { ruleState, type RuleState } from "../../lib/rules.ts";
 import { useSession } from "../../session/session.tsx";
 import { Icon } from "../../shell/icons.tsx";
@@ -45,7 +45,7 @@ export function CrewProfile() {
       ]),
     [session],
   );
-  const language = useMemo(() => (isLocaleTag(locale) ? LOCALES[locale].native : locale), [locale]);
+  const language = useMemo(() => nativeName(locale), [locale]);
   return (
     <div className="crm-cw mr-screen" data-screen="me">
       <div className="crm-cw-me-head">

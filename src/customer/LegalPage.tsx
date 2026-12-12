@@ -5,12 +5,12 @@
  * model withdrawal form naming the business. "Back to your quote" opens the quote the page came from.
  * Product research, not legal advice.
  */
-import { MODEL_FORM, type Block, type Inline } from "@adminiumjs/legal-kit";
+import { kitSetIn, MODEL_FORM, type Block, type Inline } from "@adminiumjs/legal-kit";
 import { ArrowLeft } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 
 import { useI18n } from "../i18n/index.tsx";
-import { blocksOf, kitLocale, KIND_OF, pageName, shown, traderLine, written } from "./legal.ts";
+import { blocksOf, KIND_OF, pageName, shown, traderLine, written } from "./legal.ts";
 import { go, type LegalPage as Page } from "./route.ts";
 import { useSite } from "./siteContext.tsx";
 
@@ -67,8 +67,9 @@ export function LegalBlocks({ blocks }: { blocks: readonly Block[] }): ReactNode
 
 /** The EU's model withdrawal form, naming the business. */
 function ModelForm({ trader }: { trader: string }): ReactNode {
-  const { locale } = useI18n();
-  const form = MODEL_FORM[kitLocale(locale)];
+  const { locale, legal } = useI18n();
+  // The kit's own form in its languages; in a language the server added, its English under the words written there.
+  const form = kitSetIn(MODEL_FORM, "modelForm", locale, legal);
   return (
     <div className="crm-legal-form" role="group" aria-labelledby="crm-model-form">
       <h2 id="crm-model-form">{form.title}</h2>

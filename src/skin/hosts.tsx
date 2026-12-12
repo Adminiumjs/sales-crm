@@ -9,7 +9,7 @@ import { Check, Languages } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { useI18n } from "../i18n/index.tsx";
-import { LOCALES, LOCALE_TAGS } from "../i18n/locales.ts";
+import { nativeName, offeredTags } from "../i18n/locales.ts";
 import type { HostId } from "./props.ts";
 
 function LanguageMenu() {
@@ -40,20 +40,20 @@ function LanguageMenu() {
       </button>
       {open && (
         <div className="crm-lang-menu" role="menu" id={menuId} aria-label={t("customer.language")}>
-          {LOCALE_TAGS.map((tag) => (
+          {offeredTags().map((tag) => (
             <button
               key={tag}
               type="button"
               role="menuitemradio"
               aria-checked={tag === locale}
-              lang={LOCALES[tag].tag}
+              lang={tag}
               className="crm-lang-item"
               onClick={() => {
                 setLocale(tag);
                 setOpen(false);
               }}
             >
-              <span>{LOCALES[tag].native}</span>
+              <span>{nativeName(tag)}</span>
               {tag === locale && <Check size={13} aria-hidden="true" />}
             </button>
           ))}

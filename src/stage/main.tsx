@@ -15,8 +15,9 @@ import "../styles/tokens.css";
 import "../styles/base.css";
 
 import CustomerApp, { type Opening } from "../customer/CustomerApp.tsx";
+import { createT } from "../i18n/index.tsx";
 import { DEFAULT_LOCALE, isLocaleTag } from "../i18n/locales.ts";
-import { MESSAGES, type MessageKey } from "../i18n/messages/index.ts";
+import type { MessageKey } from "../i18n/messages/index.ts";
 import { mountKey } from "../lib/mountKey.ts";
 import { GATE } from "../customer/site.ts";
 import { bootSkin } from "../skin/kit.tsx";
@@ -31,8 +32,7 @@ if (isLocaleTag(lang)) window.localStorage.setItem(mountKey("sales-crm-locale"),
 /** The page's own words for a key in the stage's language, `{name}`s filled: how the spec finds what to press. */
 const locale = isLocaleTag(lang) ? lang : DEFAULT_LOCALE;
 (window as unknown as { __stage: unknown }).__stage = {
-  t: (key: MessageKey, vars: Record<string, string | number> = {}): string =>
-    (MESSAGES[locale][key] ?? MESSAGES[DEFAULT_LOCALE][key] ?? key).replace(/\{(\w+)\}/g, (whole, name: string) => (name in vars ? String(vars[name]) : whole)),
+  t: (key: MessageKey, vars: Record<string, string | number> = {}): string => createT(locale)(key, vars),
 };
 
 const { link, returning } = stageLink(params.get("state") ?? "open");

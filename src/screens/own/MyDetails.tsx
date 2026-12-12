@@ -16,7 +16,7 @@
 import { useMemo, useState } from "react";
 
 import { useT } from "../../i18n/index.tsx";
-import { LOCALES, LOCALE_TAGS, isLocaleTag } from "../../i18n/locales.ts";
+import { isLocaleTag, nativeName, offeredTags } from "../../i18n/locales.ts";
 import { useSession } from "../../session/session.tsx";
 import { Icon } from "../../shell/icons.tsx";
 import type { ScreenProps } from "../../shell/screens.tsx";
@@ -129,11 +129,11 @@ function Form({ details, reload }: { details: Details; reload: () => void }) {
           <div className="crm-field-note">{t("details.language.body")}</div>
           <div className="crm-chips" role="radiogroup" aria-labelledby="crm-my-language">
             <button type="button" role="radio" aria-checked={locale === null} className="crm-chip-btn mr-chip" data-locale="" disabled={busy} onClick={() => setLocale(null)}>
-              {t("details.language.install", { language: isLocaleTag(resolved) && details.locale === null ? LOCALES[resolved].native : t("details.language.installPlain") })}
+              {t("details.language.install", { language: isLocaleTag(resolved) && details.locale === null ? nativeName(resolved) : t("details.language.installPlain") })}
             </button>
-            {LOCALE_TAGS.map((tag) => (
+            {offeredTags().map((tag) => (
               <button key={tag} type="button" role="radio" aria-checked={locale === toServerLocale(tag)} className="crm-chip-btn mr-chip" data-locale={tag} lang={tag} disabled={busy} onClick={() => setLocale(toServerLocale(tag))}>
-                {LOCALES[tag].native}
+                {nativeName(tag)}
               </button>
             ))}
           </div>
