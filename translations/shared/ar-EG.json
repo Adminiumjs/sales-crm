@@ -1,0 +1,8 @@
+{
+  "base.outside.heading": "هذه واجهة الموظفين في Sales CRM",
+  "base.outside.body": "تعمل داخل Adminium الذي يحفظ بياناتها ويتولى تسجيل الدخول. ثبّت التطبيق في Adminium وافتحه من هناك.",
+  "base.unreachable.heading": "تعذّر الوصول إلى Adminium",
+  "base.unreachable.body": "لم يُفقد شيء. تحقق من الاتصال ثم أعد المحاولة.",
+  "base.tryAgain": "أعد المحاولة",
+  "base.signedInAs": "تم تسجيل الدخول باسم {name}"
+}

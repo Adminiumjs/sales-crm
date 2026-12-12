@@ -1,0 +1,8 @@
+{
+  "base.outside.heading": "This is the staff side of Sales CRM",
+  "base.outside.body": "It runs inside Adminium, which holds its data and signs people in. Install the app in Adminium and open it from there.",
+  "base.unreachable.heading": "Adminium could not be reached",
+  "base.unreachable.body": "Nothing was lost. Check the connection and try again.",
+  "base.tryAgain": "Try again",
+  "base.signedInAs": "Signed in as {name}"
+}

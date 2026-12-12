@@ -1,0 +1,646 @@
+{
+  "requiredSchema.tables[ref=stages].label": {
+    "en-US": "Stage",
+    "ar-EG": "مرحلة"
+  },
+  "requiredSchema.tables[ref=deals].label": {
+    "en-US": "Deal",
+    "ar-EG": "صفقة"
+  },
+  "requiredSchema.tables[ref=deals].columns[ref=opened_by_id].label": {
+    "en-US": "Made by",
+    "de-DE": "Angelegt von",
+    "fr-FR": "Créée par",
+    "cs-CZ": "Založil(a)",
+    "ar-EG": "أنشأها",
+    "zh-TW": "建立人"
+  },
+  "requiredSchema.tables[ref=activities].columns[ref=kind].rules.enumLabels.labels.email": {
+    "en-US": "Email",
+    "ar-EG": "بريد إلكتروني"
+  },
+  "requiredSchema.tables[ref=activities].columns[ref=kind].rules.enumLabels.labels.text": {
+    "en-US": "Text",
+    "de-DE": "SMS",
+    "fr-FR": "SMS",
+    "da-DK": "Sms",
+    "cs-CZ": "SMS",
+    "ar-EG": "رسالة نصية",
+    "zh-CN": "短信",
+    "zh-TW": "簡訊"
+  },
+  "requiredSchema.tables[ref=lost_reasons].label": {
+    "en-US": "Lost reason",
+    "ar-EG": "سبب خسارة"
+  },
+  "requiredSchema.tables[ref=quotes].label": {
+    "en-US": "Quote",
+    "ar-EG": "عرض سعر"
+  },
+  "requiredSchema.tables[ref=quotes].labelPlural": {
+    "en-US": "Quotes",
+    "zh-CN": "报价单",
+    "zh-TW": "報價單"
+  },
+  "requiredSchema.tables[ref=quotes].columns[ref=valid_until].label": {
+    "en-US": "Valid until",
+    "da-DK": "Gælder til"
+  },
+  "requiredSchema.tables[ref=quote_lines].columns[ref=position].label": {
+    "en-US": "Position",
+    "de-DE": "Reihenfolge",
+    "fr-FR": "Ordre",
+    "da-DK": "Rækkefølge",
+    "zh-CN": "顺序",
+    "zh-TW": "順序"
+  },
+  "requiredSchema.tables[ref=deal_amount_changes].columns[ref=quote_id].label": {
+    "en-US": "Quote",
+    "zh-CN": "报价",
+    "zh-TW": "報價"
+  },
+  "requiredSchema.tables[ref=site_visits].states.actions[id=done].label": {
+    "en-US": "Mark done",
+    "fr-FR": "Marquer comme faite"
+  },
+  "requiredSchema.tables[ref=site_visits].columns[ref=state].rules.enumLabels.labels.done": {
+    "en-US": "Done",
+    "fr-FR": "Effectuée",
+    "da-DK": "Gennemført",
+    "cs-CZ": "Proběhla",
+    "ar-EG": "تمت"
+  },
+  "requiredSchema.tables[ref=visit_notes].labelPlural": {
+    "en-US": "Visit notes",
+    "de-DE": "Besuchsnotizen",
+    "fr-FR": "Comptes rendus de visite",
+    "da-DK": "Besøgsnotater",
+    "cs-CZ": "Zápisy z obhlídek",
+    "ar-EG": "ملاحظات الزيارات"
+  },
+  "requiredSchema.tables[ref=visit_notes].columns[ref=visit_id].label": {
+    "en-US": "Site visit",
+    "ar-EG": "زيارة الموقع"
+  },
+  "requiredSchema.tables[ref=visit_agreed].columns[ref=visit_id].label": {
+    "en-US": "Site visit",
+    "ar-EG": "زيارة الموقع"
+  },
+  "requiredSchema.tables[ref=companies].label": {
+    "en-US": "Company",
+    "ar-EG": "شركة"
+  },
+  "requiredSchema.tables[ref=contacts].label": {
+    "en-US": "Contact",
+    "ar-EG": "جهة اتصال"
+  },
+  "requiredSchema.tables[ref=contacts].columns[ref=name].label": {
+    "en-US": "Name",
+    "cs-CZ": "Jméno",
+    "zh-CN": "姓名",
+    "zh-TW": "姓名"
+  },
+  "requiredSchema.tables[ref=contacts].columns[ref=email].label": {
+    "en-US": "Email",
+    "zh-CN": "邮箱"
+  },
+  "requiredSchema.tables[ref=territories].label": {
+    "en-US": "Territory",
+    "ar-EG": "منطقة بيع"
+  },
+  "requiredSchema.tables[ref=renewals].states.actions[id=done].label": {
+    "en-US": "Mark done",
+    "fr-FR": "Marquer comme fait",
+    "ar-EG": "علِّم كمنجز"
+  },
+  "requiredSchema.tables[ref=renewals].columns[ref=state].rules.enumLabels.labels.open": {
+    "en-US": "Open",
+    "fr-FR": "Ouvert",
+    "cs-CZ": "Otevřeno",
+    "ar-EG": "مفتوح"
+  },
+  "requiredSchema.tables[ref=one_to_ones].label": {
+    "en-US": "One-to-one",
+    "ar-EG": "لقاء فردي"
+  },
+  "requiredSchema.tables[ref=one_to_one_sessions].columns[ref=minutes].label": {
+    "en-US": "Minutes",
+    "zh-CN": "分钟",
+    "zh-TW": "分鐘"
+  },
+  "requiredSchema.tables[ref=coaching_areas].columns[ref=plan_id].label": {
+    "en-US": "Coaching plan",
+    "ar-EG": "خطة التدريب"
+  },
+  "requiredSchema.tables[ref=actions].columns[ref=coaching_area_id].label": {
+    "en-US": "Coaching area",
+    "ar-EG": "مجال التدريب"
+  },
+  "requiredSchema.tables[ref=meetings].label": {
+    "en-US": "Team meeting",
+    "ar-EG": "اجتماع فريق"
+  },
+  "requiredSchema.tables[ref=meeting_decisions].columns[ref=state].rules.enumLabels.labels.open": {
+    "en-US": "Open",
+    "cs-CZ": "Otevřené",
+    "ar-EG": "مفتوح",
+    "zh-CN": "待办",
+    "zh-TW": "待辦"
+  },
+  "requiredSchema.tables[ref=meeting_decisions].columns[ref=state].rules.enumLabels.labels.done": {
+    "en-US": "Done",
+    "fr-FR": "Faite"
+  },
+  "requiredSchema.tables[ref=threads].label": {
+    "en-US": "Conversation",
+    "ar-EG": "محادثة"
+  },
+  "requiredSchema.tables[ref=messages].columns[ref=state].label": {
+    "en-US": "State",
+    "fr-FR": "État"
+  },
+  "requiredSchema.tables[ref=starter_steps].columns[ref=starter_id].label": {
+    "en-US": "New starter",
+    "ar-EG": "الموظف الجديد"
+  },
+  "requiredSchema.tables[ref=covers].label": {
+    "en-US": "Cover",
+    "ar-EG": "تغطية"
+  },
+  "requiredSchema.tables[ref=enquiries].columns[ref=email].label": {
+    "en-US": "Email",
+    "zh-CN": "邮箱"
+  },
+  "requiredSchema.tables[ref=enquiries].columns[ref=text].label": {
+    "en-US": "Message",
+    "ar-EG": "الرسالة",
+    "zh-CN": "留言内容",
+    "zh-TW": "留言內容"
+  },
+  "requiredSchema.tables[ref=enquiries].columns[ref=show_id].label": {
+    "en-US": "Trade show",
+    "ar-EG": "المعرض"
+  },
+  "requiredSchema.tables[ref=enquiries].columns[ref=state].rules.enumLabels.labels.open": {
+    "en-US": "Open",
+    "cs-CZ": "Otevřená",
+    "ar-EG": "مفتوح",
+    "zh-CN": "待处理",
+    "zh-TW": "待處理"
+  },
+  "requiredSchema.tables[ref=showroom_bookings].states.actions[id=done].label": {
+    "en-US": "Mark done",
+    "da-DK": "Markér som gennemført",
+    "cs-CZ": "Označit jako proběhlou",
+    "ar-EG": "علِّم كمنجز"
+  },
+  "requiredSchema.tables[ref=showroom_bookings].columns[ref=state].rules.enumLabels.labels.done": {
+    "en-US": "Done",
+    "fr-FR": "Effectuée",
+    "da-DK": "Gennemført",
+    "cs-CZ": "Proběhla"
+  },
+  "requiredSchema.tables[ref=sample_loans].columns[ref=sample_id].label": {
+    "en-US": "Sample",
+    "ar-EG": "العينة"
+  },
+  "requiredSchema.tables[ref=sample_chases].columns[ref=loan_id].label": {
+    "en-US": "Sample loan",
+    "ar-EG": "إعارة العينة"
+  },
+  "requiredSchema.tables[ref=jobs].columns[ref=state].rules.enumLabels.labels.open": {
+    "en-US": "Open",
+    "fr-FR": "Ouvert",
+    "cs-CZ": "Otevřená",
+    "ar-EG": "مفتوح"
+  },
+  "requiredSchema.tables[ref=crews].label": {
+    "en-US": "Crew",
+    "ar-EG": "طاقم"
+  },
+  "requiredSchema.tables[ref=van_days].columns[ref=crew_id].label": {
+    "en-US": "Crew",
+    "de-DE": "Team",
+    "cs-CZ": "Četa",
+    "zh-CN": "班组",
+    "zh-TW": "班組"
+  },
+  "requiredSchema.tables[ref=van_days].columns[ref=retry_key].label": {
+    "en-US": "Retry key",
+    "fr-FR": "Clé de nouvel essai",
+    "da-DK": "Genforsøgsnøgle",
+    "ar-EG": "مفتاح إعادة المحاولة"
+  },
+  "requiredSchema.tables[ref=job_visits].states.actions[id=done].label": {
+    "en-US": "Mark done",
+    "cs-CZ": "Označit jako hotový"
+  },
+  "requiredSchema.tables[ref=job_visits].columns[ref=state].rules.enumLabels.labels.booked": {
+    "en-US": "Booked",
+    "de-DE": "Eingeplant",
+    "cs-CZ": "Naplánován",
+    "zh-CN": "已排期",
+    "zh-TW": "已排程"
+  },
+  "requiredSchema.tables[ref=job_visits].columns[ref=state].rules.enumLabels.labels.done": {
+    "en-US": "Done",
+    "fr-FR": "Effectuée",
+    "cs-CZ": "Hotov",
+    "ar-EG": "تمت"
+  },
+  "requiredSchema.tables[ref=job_visits].columns[ref=ask_for].label": {
+    "en-US": "Ask for",
+    "de-DE": "Ansprechperson",
+    "fr-FR": "Demander",
+    "zh-CN": "联系人",
+    "zh-TW": "聯絡人"
+  },
+  "requiredSchema.tables[ref=left_visits].columns[ref=visit_id].label": {
+    "en-US": "Visit",
+    "zh-CN": "上门",
+    "zh-TW": "到訪"
+  },
+  "requiredSchema.tables[ref=left_visits].columns[ref=what].label": {
+    "en-US": "What is done",
+    "de-DE": "Was gemacht wird",
+    "fr-FR": "Ce qui est fait",
+    "da-DK": "Hvad der laves",
+    "cs-CZ": "Co se dělá",
+    "ar-EG": "ما يُنجز",
+    "zh-CN": "工作内容",
+    "zh-TW": "工作內容"
+  },
+  "requiredSchema.tables[ref=left_visits].columns[ref=site_name].label": {
+    "en-US": "Site name",
+    "de-DE": "Name des Standorts"
+  },
+  "requiredSchema.tables[ref=left_visits].columns[ref=site_town].label": {
+    "en-US": "Site town",
+    "cs-CZ": "Obec místa",
+    "zh-CN": "现场所在城镇",
+    "zh-TW": "現場所在城鎮"
+  },
+  "requiredSchema.tables[ref=left_visits].columns[ref=why].label": {
+    "en-US": "Why",
+    "ar-EG": "السبب"
+  },
+  "requiredSchema.tables[ref=sign_offs].columns[ref=version].label": {
+    "en-US": "Version",
+    "de-DE": "Fassung",
+    "ar-EG": "النسخة"
+  },
+  "requiredSchema.tables[ref=refused_sign_offs].columns[ref=by_id].label": {
+    "en-US": "Crew member",
+    "fr-FR": "Membre de l’équipe",
+    "cs-CZ": "Člen čety",
+    "ar-EG": "عضو الفريق",
+    "zh-CN": "班组成员",
+    "zh-TW": "班組成員"
+  },
+  "requiredSchema.tables[ref=snags].columns[ref=state].rules.enumLabels.labels.open": {
+    "en-US": "Open",
+    "zh-CN": "待处理",
+    "zh-TW": "待處理"
+  },
+  "requiredSchema.tables[ref=snags].columns[ref=state].rules.enumLabels.labels.put-right": {
+    "en-US": "Put right",
+    "de-DE": "Behoben",
+    "fr-FR": "Levée",
+    "da-DK": "Udbedret",
+    "cs-CZ": "Odstraněn",
+    "ar-EG": "عولجت",
+    "zh-CN": "已整改",
+    "zh-TW": "已改善"
+  },
+  "requiredSchema.tables[ref=delivery_notes].columns[ref=taken_by_id].label": {
+    "en-US": "Taken by",
+    "de-DE": "Aufgenommen von",
+    "fr-FR": "Établi par",
+    "da-DK": "Udfyldt af",
+    "cs-CZ": "Sepsal(a)",
+    "ar-EG": "حرّره",
+    "zh-CN": "经办人",
+    "zh-TW": "經辦人"
+  },
+  "requiredSchema.tables[ref=delivery_note_lines].columns[ref=note_id].label": {
+    "en-US": "Delivery note",
+    "ar-EG": "إشعار التسليم"
+  },
+  "requiredSchema.tables[ref=feedback].labelPlural": {
+    "en-US": "Feedback",
+    "de-DE": "Rückmeldungen",
+    "da-DK": "Tilbagemeldinger",
+    "ar-EG": "التقييمات"
+  },
+  "requiredSchema.tables[ref=complaints].columns[ref=cause].rules.enumLabels.labels.damaged": {
+    "en-US": "Damage",
+    "de-DE": "Beschädigung",
+    "zh-CN": "损坏",
+    "zh-TW": "損壞"
+  },
+  "requiredSchema.tables[ref=complaints].columns[ref=cause].rules.enumLabels.labels.crew": {
+    "en-US": "Crew",
+    "da-DK": "Montagehold"
+  },
+  "requiredSchema.tables[ref=complaints].columns[ref=state].rules.enumLabels.labels.open": {
+    "en-US": "Open",
+    "cs-CZ": "Otevřená",
+    "zh-CN": "待处理",
+    "zh-TW": "待處理"
+  },
+  "requiredSchema.tables[ref=complaints].columns[ref=settled_at].label": {
+    "en-US": "Settled at",
+    "de-DE": "Erledigt am",
+    "fr-FR": "Réglée le",
+    "da-DK": "Afsluttet den",
+    "cs-CZ": "Vyřízeno dne",
+    "ar-EG": "وقت التسوية"
+  },
+  "requiredSchema.tables[ref=warranty_claims].columns[ref=cover].label": {
+    "en-US": "Cover",
+    "de-DE": "Garantieart",
+    "fr-FR": "Type de garantie",
+    "da-DK": "Dækning",
+    "cs-CZ": "Krytí",
+    "ar-EG": "نوع الضمان",
+    "zh-CN": "保修类型",
+    "zh-TW": "保固類型"
+  },
+  "requiredSchema.tables[ref=warranty_claims].columns[ref=state].rules.enumLabels.labels.sorted": {
+    "en-US": "Sorted",
+    "fr-FR": "Résolue",
+    "da-DK": "Løst",
+    "cs-CZ": "Vyřešená",
+    "ar-EG": "حُلّت",
+    "zh-CN": "已解决",
+    "zh-TW": "已解決"
+  },
+  "requiredSchema.tables[ref=deal_stock_needs].columns[ref=deal_state].label": {
+    "en-US": "Deal state",
+    "de-DE": "Status des Deals",
+    "fr-FR": "Statut de l’affaire",
+    "da-DK": "Dealens status"
+  },
+  "requiredSchema.tables[ref=vehicles].label": {
+    "en-US": "Vehicle",
+    "ar-EG": "مركبة"
+  },
+  "requiredSchema.tables[ref=vehicles].columns[ref=plate].label": {
+    "en-US": "Number plate",
+    "zh-CN": "车牌号",
+    "zh-TW": "車牌號碼"
+  },
+  "requiredSchema.tables[ref=vehicles].columns[ref=hired].label": {
+    "en-US": "Hired",
+    "fr-FR": "Loué",
+    "cs-CZ": "Pronajaté",
+    "zh-CN": "租赁车辆",
+    "zh-TW": "租賃車輛"
+  },
+  "requiredSchema.tables[ref=time_sheets].states.actions[id=sign-off].label": {
+    "en-US": "Sign off",
+    "de-DE": "Freigeben",
+    "fr-FR": "Valider",
+    "cs-CZ": "Schválit",
+    "ar-EG": "اعتمد",
+    "zh-CN": "批准",
+    "zh-TW": "核准"
+  },
+  "requiredSchema.tables[ref=time_sheets].columns[ref=state].rules.enumLabels.labels.open": {
+    "en-US": "Open",
+    "ar-EG": "مفتوح",
+    "zh-CN": "填写中",
+    "zh-TW": "填寫中"
+  },
+  "requiredSchema.tables[ref=time_sheets].columns[ref=state].rules.enumLabels.labels.sent": {
+    "en-US": "Sent",
+    "de-DE": "Eingereicht",
+    "fr-FR": "Envoyée",
+    "cs-CZ": "Odeslaný",
+    "ar-EG": "مُرسَل",
+    "zh-CN": "已提交"
+  },
+  "requiredSchema.tables[ref=time_sheets].columns[ref=state].rules.enumLabels.labels.signed-off": {
+    "en-US": "Signed off",
+    "de-DE": "Freigegeben",
+    "fr-FR": "Validée",
+    "cs-CZ": "Schválený",
+    "ar-EG": "معتمد",
+    "zh-CN": "已批准",
+    "zh-TW": "已核准"
+  },
+  "requiredSchema.tables[ref=time_sheets].columns[ref=signed_at].label": {
+    "en-US": "Signed off at",
+    "de-DE": "Freigegeben am",
+    "fr-FR": "Validée le",
+    "cs-CZ": "Schváleno dne",
+    "ar-EG": "وقت الاعتماد",
+    "zh-CN": "批准时间",
+    "zh-TW": "核准時間"
+  },
+  "requiredSchema.tables[ref=time_sheets].columns[ref=sent_at].label": {
+    "en-US": "Sent at",
+    "de-DE": "Eingereicht am",
+    "fr-FR": "Envoyée le",
+    "da-DK": "Sendt",
+    "cs-CZ": "Odesláno",
+    "ar-EG": "أُرسل في",
+    "zh-CN": "提交时间"
+  },
+  "requiredSchema.tables[ref=time_sheet_lines].columns[ref=sheet_id].label": {
+    "en-US": "Time sheet",
+    "ar-EG": "كشف الساعات"
+  },
+  "requiredSchema.tables[ref=time_sheet_lines].columns[ref=travel_hours].label": {
+    "en-US": "Travel hours",
+    "zh-CN": "路途工时",
+    "zh-TW": "交通工時"
+  },
+  "requiredSchema.tables[ref=certificates].columns[ref=valid_until].label": {
+    "en-US": "Valid until",
+    "zh-TW": "有效期限"
+  },
+  "requiredSchema.tables[ref=subcontractors].columns[ref=chased_by_id].label": {
+    "en-US": "Chased by",
+    "de-DE": "Nachgefragt von",
+    "ar-EG": "طالب به",
+    "zh-CN": "催办人",
+    "zh-TW": "催辦人"
+  },
+  "requiredSchema.tables[ref=insurance_incidents].states.actions[id=settle].label": {
+    "en-US": "Settle",
+    "fr-FR": "Clôturer",
+    "cs-CZ": "Uzavřít"
+  },
+  "requiredSchema.tables[ref=insurance_incidents].columns[ref=claimed].label": {
+    "en-US": "Claimed",
+    "de-DE": "Gefordert",
+    "fr-FR": "Montant réclamé",
+    "da-DK": "Krævet",
+    "cs-CZ": "Nárokováno",
+    "ar-EG": "المبلغ المطالَب به",
+    "zh-CN": "索赔金额",
+    "zh-TW": "索賠金額"
+  },
+  "requiredSchema.tables[ref=insurance_incidents].columns[ref=state].rules.enumLabels.labels.open": {
+    "en-US": "Open",
+    "fr-FR": "Ouvert",
+    "cs-CZ": "Otevřená",
+    "zh-CN": "处理中",
+    "zh-TW": "處理中"
+  },
+  "requiredSchema.tables[ref=insurance_incidents].columns[ref=state].rules.enumLabels.labels.settled": {
+    "en-US": "Settled",
+    "de-DE": "Reguliert",
+    "fr-FR": "Réglé",
+    "cs-CZ": "Uzavřená",
+    "zh-CN": "已结案",
+    "zh-TW": "已結案"
+  },
+  "requiredSchema.tables[ref=outbox].label": {
+    "en-US": "Email",
+    "ar-EG": "رسالة بريد"
+  },
+  "requiredSchema.tables[ref=outbox].columns[ref=status].rules.enumLabels.labels.held": {
+    "en-US": "Held",
+    "de-DE": "Zurückgehalten",
+    "fr-FR": "En attente d’approbation",
+    "da-DK": "Tilbageholdt",
+    "cs-CZ": "Pozdrženo",
+    "ar-EG": "محجوزة",
+    "zh-CN": "待批准",
+    "zh-TW": "待核准"
+  },
+  "requiredSchema.tables[ref=outbox].columns[ref=status].rules.enumLabels.labels.sent": {
+    "en-US": "Sent",
+    "ar-EG": "أُرسلت"
+  },
+  "requiredSchema.tables[ref=outbox].columns[ref=to].label": {
+    "en-US": "To",
+    "de-DE": "An",
+    "fr-FR": "À",
+    "cs-CZ": "Komu",
+    "zh-CN": "收件地址",
+    "zh-TW": "收件地址"
+  },
+  "requiredSchema.tables[ref=outbox].columns[ref=visit_id].label": {
+    "en-US": "Site visit",
+    "fr-FR": "Visite sur site",
+    "cs-CZ": "Návštěva na místě"
+  },
+  "requiredSchema.tables[ref=outbox].columns[ref=referral_id].label": {
+    "en-US": "Referral",
+    "da-DK": "Anbefaling",
+    "ar-EG": "تعريف",
+    "zh-CN": "引荐",
+    "zh-TW": "引薦"
+  },
+  "requiredSchema.tables[ref=outbox].columns[ref=skip_reason].rules.enumLabels.labels.paid": {
+    "en-US": "Paid",
+    "ar-EG": "مدفوع",
+    "zh-CN": "已付款",
+    "zh-TW": "已付款"
+  },
+  "requiredSchema.tables[ref=outbox].columns[ref=sign_off_id].label": {
+    "en-US": "Sign-off",
+    "ar-EG": "الاستلام"
+  },
+  "requiredSchema.tables[ref=settings].columns[ref=approval_threshold_pct].label": {
+    "en-US": "Approval threshold (%)",
+    "de-DE": "Freigabeschwelle (%)",
+    "cs-CZ": "Práh schválení (%)",
+    "ar-EG": "حد الموافقة (%)",
+    "zh-CN": "审批阈值（%）",
+    "zh-TW": "核准門檻（%）"
+  },
+  "requiredSchema.tables[ref=settings].columns[ref=logo].label": {
+    "en-US": "Logo",
+    "zh-CN": "标志"
+  },
+  "requiredSchema.tables[ref=withdrawals].columns[ref=number].label": {
+    "en-US": "Reference",
+    "cs-CZ": "Číslo"
+  },
+  "requiredSchema.tables[ref=withdrawals].columns[ref=name].label": {
+    "en-US": "Name",
+    "cs-CZ": "Jméno",
+    "zh-CN": "姓名",
+    "zh-TW": "姓名"
+  },
+  "requiredSchema.tables[ref=withdrawals].columns[ref=client_key].label": {
+    "en-US": "Retry key",
+    "fr-FR": "Clé de nouvel essai",
+    "da-DK": "Genforsøgsnøgle",
+    "ar-EG": "مفتاح إعادة المحاولة",
+    "zh-CN": "重试密钥",
+    "zh-TW": "重試金鑰"
+  },
+  "requiredSchema.tables[ref=withdrawals].columns[ref=received_at].label": {
+    "en-US": "Received at",
+    "ar-EG": "تاريخ الاستلام"
+  },
+  "requiredSchema.tables[ref=withdrawals].columns[ref=order_id].label": {
+    "en-US": "Quote",
+    "ar-EG": "عرض سعر"
+  },
+  "requiredSchema.tables[ref=withdrawals].columns[ref=checked_by].label": {
+    "en-US": "Checked by",
+    "fr-FR": "Vérifiée par",
+    "ar-EG": "راجعه",
+    "zh-CN": "核对人",
+    "zh-TW": "核對人"
+  },
+  "pages[ref=crm-overview].config.layout.items[#4].config.titles": {
+    "en-US": "Open deals",
+    "zh-CN": "进行中的商机数",
+    "zh-TW": "進行中的商機數"
+  },
+  "pages[ref=crm-overview].config.layout.items[#9].config.columns[name=name].labels": {
+    "en-US": "Rep",
+    "ar-EG": "المندوب",
+    "zh-CN": "销售代表",
+    "zh-TW": "業務代表"
+  },
+  "pages[ref=crm-overview].config.layout.items[#9].config.columns[name=target].labels": {
+    "en-US": "Target",
+    "ar-EG": "الهدف",
+    "zh-CN": "目标",
+    "zh-TW": "目標"
+  },
+  "pages[ref=crm-overview].config.layout.items[#9].config.columns[name=cover].labels": {
+    "en-US": "Cover",
+    "de-DE": "Abdeckung",
+    "fr-FR": "Couverture",
+    "da-DK": "Dækning",
+    "cs-CZ": "Pokrytí",
+    "zh-CN": "覆盖率",
+    "zh-TW": "覆蓋率"
+  },
+  "pages[ref=crm-overview].config.layout.items[#10].config.columns[name=name].labels": {
+    "en-US": "Deal",
+    "da-DK": "Handel",
+    "zh-TW": "商機"
+  },
+  "pages[ref=crm-approvals].config.layout.items[#0].config.columns[name=deal].labels": {
+    "en-US": "Deal",
+    "da-DK": "Handel",
+    "zh-TW": "商機"
+  },
+  "pages[ref=crm-approvals].config.layout.items[#0].config.columns[name=asked_at].labels": {
+    "en-US": "Asked",
+    "da-DK": "Spurgt",
+    "cs-CZ": "Požádáno",
+    "ar-EG": "طُلبت",
+    "zh-CN": "提交时间",
+    "zh-TW": "提交時間"
+  },
+  "pages[ref=crm-approvals].config.layout.items[#1].config.columns[name=total].labels": {
+    "en-US": "Total",
+    "zh-CN": "总计",
+    "zh-TW": "總計"
+  },
+  "navLinks[ref=emails].label": {
+    "en-US": "Emails",
+    "zh-TW": "郵件"
+  }
+}

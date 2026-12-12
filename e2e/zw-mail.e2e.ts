@@ -26,7 +26,7 @@ import { inflateSync } from "node:zlib";
 
 import type { APIRequestContext, Browser, Page } from "@playwright/test";
 
-import { crew } from "../src/i18n/strings/crew.ts";
+import staffAr from "../translations/staff/ar-EG.json" with { type: "json" };
 import { expect, picture, test } from "./fixtures.ts";
 import { csrf, inArabic, rows, STAFF, watch, type Data } from "./helpers.ts";
 import { mailbox, readState, STAND_DIR } from "./stand.mjs";
@@ -393,7 +393,7 @@ test("e-mail 17 after a crew sign-off: who signed, when, the job, the open snags
     // 2. An address typed on the phone's form (in Arabic first, only looked at; then signed in English): the copy goes
     // there AND to the job's contact.
     const typed = "site.office@harbour-fitouts.stand";
-    const ar = (key: keyof (typeof crew)["ar-EG"]): string => crew["ar-EG"][key];
+    const ar = (key: keyof typeof staffAr): string => staffAr[key];
     await inArabic(yusuf, async () => {
       const look = await (await as("f_yusuf", PHONE)).newPage();
       const said = watch(look);

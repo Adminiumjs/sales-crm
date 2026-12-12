@@ -1,0 +1,8 @@
+{
+  "base.outside.heading": "Ceci est l’espace équipe de Sales CRM",
+  "base.outside.body": "Il fonctionne dans Adminium, qui conserve ses données et gère la connexion. Installez l’application dans Adminium et ouvrez-la depuis celui-ci.",
+  "base.unreachable.heading": "Impossible de joindre Adminium",
+  "base.unreachable.body": "Rien n’a été perdu. Vérifiez la connexion, puis réessayez.",
+  "base.tryAgain": "Réessayer",
+  "base.signedInAs": "Connecté en tant que {name}"
+}

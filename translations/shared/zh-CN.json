@@ -1,0 +1,8 @@
+{
+  "base.outside.heading": "这是 Sales CRM 的员工端",
+  "base.outside.body": "它在 Adminium 中运行，数据和登录都由 Adminium 负责。请在 Adminium 中安装此应用，并从那里打开。",
+  "base.unreachable.heading": "无法连接 Adminium",
+  "base.unreachable.body": "没有丢失任何内容。请检查网络连接后重试。",
+  "base.tryAgain": "重试",
+  "base.signedInAs": "当前登录：{name}"
+}

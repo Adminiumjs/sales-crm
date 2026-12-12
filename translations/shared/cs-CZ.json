@@ -1,0 +1,8 @@
+{
+  "base.outside.heading": "Toto je část Sales CRM pro zaměstnance",
+  "base.outside.body": "Běží v Adminiu, které uchovává data a přihlašuje uživatele. Nainstalujte aplikaci v Adminiu a otevřete ji odtud.",
+  "base.unreachable.heading": "Adminium není dostupné",
+  "base.unreachable.body": "Nic se neztratilo. Zkontrolujte připojení a zkuste to znovu.",
+  "base.tryAgain": "Zkusit znovu",
+  "base.signedInAs": "Přihlášen(a) jako {name}"
+}

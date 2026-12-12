@@ -1,153 +1,76 @@
 /**
- * The message registry.
+ * The message registry: the words this app ships, from `translations/`.
  *
- * The app's strings are split across area modules under `../strings/` so they
- * can be authored without one enormous file. This module is the only place
- * that knows they are separate: it flattens them into one bundle per locale,
- * which is what the runtime looks keys up in.
+ * The screens' words are in the folder Adminium reads (`translations/<part>/<tag>.json`):
+ * `staff` (every staff screen), `customer` (the quote page a customer opens
+ * from a link, and its payments) and `shared` (the few both sides draw), each
+ * key in one part only. This module is the only place that knows they are
+ * separate: it puts the parts of a language together, which is what the
+ * runtime looks keys up in, under the words people changed in Adminium.
  *
- * Keys must be unique across areas — a later area silently wins a collision,
- * so namespace them (`base.*`).
+ * A word is changed in the folder, never here (see "This app's words" in the
+ * README); a new key goes into every language's file of its part.
  */
-import type { Translated } from "../untranslated.ts";
-import { LOCALE_TAGS, type LocaleTag } from "../locales.ts";
-import { accounts } from "../strings/accounts.ts";
-import { appsettings } from "../strings/appsettings.ts";
-import { aftersale } from "../strings/aftersale.ts";
-import { aftercare } from "../strings/aftercare.ts";
-import { base } from "../strings/base.ts";
-import { cover } from "../strings/cover.ts";
-import { customer } from "../strings/customer.ts";
-import { customerpay, quotepay } from "../strings/payments.ts";
-import { callnotes } from "../strings/callnotes.ts";
-import { finding } from "../strings/finding.ts";
-import { deal } from "../strings/deal.ts";
-import { inbox } from "../strings/inbox.ts";
-import { own } from "../strings/own.ts";
-import { quotes } from "../strings/quotes.ts";
-import { selling } from "../strings/selling.ts";
-import { shell } from "../strings/shell.ts";
-import { supply } from "../strings/supply.ts";
-import { team } from "../strings/team.ts";
-import { teamwork } from "../strings/teamwork.ts";
-import { territory } from "../strings/territory.ts";
-import { today } from "../strings/today.ts";
-import { visits } from "../strings/visits.ts";
-import { showroom } from "../strings/showroom.ts";
-import { jobs } from "../strings/jobs.ts";
-import { crew } from "../strings/crew.ts";
-import { hours } from "../strings/hours.ts";
-import { fleet } from "../strings/fleet.ts";
-import { offline } from "../strings/offline.ts";
-import { vandays } from "../strings/vandays.ts";
-import { removals } from "../strings/removals.ts";
-import { scorecard } from "../strings/scorecard.ts";
-import { dealrules } from "../strings/dealrules.ts";
-import { guards } from "../strings/guards.ts";
-import { signedcopy } from "../strings/signedcopy.ts";
-import { helping } from "../strings/helping.ts";
-import { texts } from "../strings/texts.ts";
 import { SURFACE_SIDE } from "../../surface.ts";
+import { LOCALE_TAGS, type ShippedTag } from "../locales.ts";
+import folderIndex from "../../../translations/index.json" with { type: "json" };
+import customerAr from "../../../translations/customer/ar-EG.json" with { type: "json" };
+import customerCs from "../../../translations/customer/cs-CZ.json" with { type: "json" };
+import customerDa from "../../../translations/customer/da-DK.json" with { type: "json" };
+import customerDe from "../../../translations/customer/de-DE.json" with { type: "json" };
+import customerEn from "../../../translations/customer/en-US.json" with { type: "json" };
+import customerFr from "../../../translations/customer/fr-FR.json" with { type: "json" };
+import customerZhCn from "../../../translations/customer/zh-CN.json" with { type: "json" };
+import customerZhTw from "../../../translations/customer/zh-TW.json" with { type: "json" };
+import sharedAr from "../../../translations/shared/ar-EG.json" with { type: "json" };
+import sharedCs from "../../../translations/shared/cs-CZ.json" with { type: "json" };
+import sharedDa from "../../../translations/shared/da-DK.json" with { type: "json" };
+import sharedDe from "../../../translations/shared/de-DE.json" with { type: "json" };
+import sharedEn from "../../../translations/shared/en-US.json" with { type: "json" };
+import sharedFr from "../../../translations/shared/fr-FR.json" with { type: "json" };
+import sharedZhCn from "../../../translations/shared/zh-CN.json" with { type: "json" };
+import sharedZhTw from "../../../translations/shared/zh-TW.json" with { type: "json" };
+import staffAr from "../../../translations/staff/ar-EG.json" with { type: "json" };
+import staffCs from "../../../translations/staff/cs-CZ.json" with { type: "json" };
+import staffDa from "../../../translations/staff/da-DK.json" with { type: "json" };
+import staffDe from "../../../translations/staff/de-DE.json" with { type: "json" };
+import staffEn from "../../../translations/staff/en-US.json" with { type: "json" };
+import staffFr from "../../../translations/staff/fr-FR.json" with { type: "json" };
+import staffZhCn from "../../../translations/staff/zh-CN.json" with { type: "json" };
+import staffZhTw from "../../../translations/staff/zh-TW.json" with { type: "json" };
+
+type Words = Readonly<Record<string, string>>;
+export type Bundle = Record<ShippedTag, Record<string, string>>;
+
+/** One screen part, in the eight languages the app ships. */
+export type PartWords = Record<ShippedTag, Words>;
 
 /**
- * Parity guard. `en-US` defines the keys; the other seven must each carry a
- * string for every one of them. A translation module that is missing an English
- * key is a COMPILE error here rather than a silent per-key fallback to English
- * at runtime — which is the failure mode this whole layer exists to prevent.
+ * The screens' parts, each in the eight languages: what the builds and the tests read. Three constants rather than
+ * one object, so the customer's build, which names two, carries nothing of the third.
  */
-type Area<EN extends Record<string, string>> = { "en-US": EN } & Record<
-  Exclude<LocaleTag, "en-US">,
-  Translated<EN>
->;
+export const SHARED: PartWords = { "en-US": sharedEn, "de-DE": sharedDe, "fr-FR": sharedFr, "da-DK": sharedDa, "cs-CZ": sharedCs, "ar-EG": sharedAr, "zh-CN": sharedZhCn, "zh-TW": sharedZhTw };
+export const CUSTOMER: PartWords = { "en-US": customerEn, "de-DE": customerDe, "fr-FR": customerFr, "da-DK": customerDa, "cs-CZ": customerCs, "ar-EG": customerAr, "zh-CN": customerZhCn, "zh-TW": customerZhTw };
+export const STAFF: PartWords = { "en-US": staffEn, "de-DE": staffDe, "fr-FR": staffFr, "da-DK": staffDa, "cs-CZ": staffCs, "ar-EG": staffAr, "zh-CN": staffZhCn, "zh-TW": staffZhTw };
 
-/** One line an area: a screen group adds its own line here and to `MessageKey`, and nothing else in this file. */
-const AREAS = [
-  base satisfies Area<(typeof base)["en-US"]>,
-  shell satisfies Area<(typeof shell)["en-US"]>,
-  today satisfies Area<(typeof today)["en-US"]>,
-  selling satisfies Area<(typeof selling)["en-US"]>,
-  quotes satisfies Area<(typeof quotes)["en-US"]>,
-  deal satisfies Area<(typeof deal)["en-US"]>,
-  visits satisfies Area<(typeof visits)["en-US"]>,
-  team satisfies Area<(typeof team)["en-US"]>,
-  cover satisfies Area<(typeof cover)["en-US"]>,
-  teamwork satisfies Area<(typeof teamwork)["en-US"]>,
-  accounts satisfies Area<(typeof accounts)["en-US"]>,
-  inbox satisfies Area<(typeof inbox)["en-US"]>,
-  own satisfies Area<(typeof own)["en-US"]>,
-  territory satisfies Area<(typeof territory)["en-US"]>,
-  aftersale satisfies Area<(typeof aftersale)["en-US"]>,
-  aftercare satisfies Area<(typeof aftercare)["en-US"]>,
-  customer satisfies Area<(typeof customer)["en-US"]>,
-  customerpay satisfies Area<(typeof customerpay)["en-US"]>,
-  quotepay satisfies Area<(typeof quotepay)["en-US"]>,
-  appsettings satisfies Area<(typeof appsettings)["en-US"]>,
-  finding satisfies Area<(typeof finding)["en-US"]>,
-  callnotes satisfies Area<(typeof callnotes)["en-US"]>,
-  supply satisfies Area<(typeof supply)["en-US"]>,
-  showroom satisfies Area<(typeof showroom)["en-US"]>,
-  jobs satisfies Area<(typeof jobs)["en-US"]>,
-  crew satisfies Area<(typeof crew)["en-US"]>,
-  hours satisfies Area<(typeof hours)["en-US"]>,
-  fleet satisfies Area<(typeof fleet)["en-US"]>,
-  offline satisfies Area<(typeof offline)["en-US"]>,
-  vandays satisfies Area<(typeof vandays)["en-US"]>,
-  removals satisfies Area<(typeof removals)["en-US"]>,
-  scorecard satisfies Area<(typeof scorecard)["en-US"]>,
-  dealrules satisfies Area<(typeof dealrules)["en-US"]>,
-  guards satisfies Area<(typeof guards)["en-US"]>,
-  signedcopy satisfies Area<(typeof signedcopy)["en-US"]>,
-  helping satisfies Area<(typeof helping)["en-US"]>,
-  texts satisfies Area<(typeof texts)["en-US"]>,
-] as const;
+/** One lookup table per language, the named parts put together (no key is in two). */
+export function bundleOf(parts: readonly PartWords[]): Bundle {
+  return Object.fromEntries(LOCALE_TAGS.map((tag) => [tag, Object.assign({}, ...parts.map((part) => part[tag])) as Record<string, string>])) as Bundle;
+}
 
 /**
- * The customer side is one page: it ships its own strings and the few shared
- * ones, not the staff screens'. `SURFACE_SIDE` folds at build time, so the
- * tables left out here are not in that bundle at all.
+ * The strings the page looks keys up in. The customer side is one page: it ships its own words and the few shared
+ * ones, not the staff screens'. `SURFACE_SIDE` folds at build time, so the part left out here is not in that bundle
+ * at all.
  */
-const SHIPPED: readonly Partial<Record<LocaleTag, Record<string, string>>>[] = SURFACE_SIDE === "customer" ? [base, customer, customerpay] : AREAS;
+export const MESSAGES: Bundle = SURFACE_SIDE === "customer" ? /*#__PURE__*/ bundleOf([SHARED, CUSTOMER]) : /*#__PURE__*/ bundleOf([SHARED, CUSTOMER, STAFF]);
 
-export const MESSAGES = Object.fromEntries(
-  LOCALE_TAGS.map((t) => [t, Object.assign({}, ...SHIPPED.map((a) => a[t] ?? {}))]),
-) as Record<LocaleTag, Record<string, string>>;
+/**
+ * The keys nobody may change in the languages the app ships (`translations/index.json`, `locked`): the words of the
+ * box a customer says yes to texts by, which their yes is recorded with. A server refuses an edit to them there; the
+ * page ignores one too.
+ */
+export const LOCKED: ReadonlySet<string> = new Set(folderIndex.locked);
 
 /** Keys are typed off English — the source of truth — so a typo is a compile error. */
-export type MessageKey =
-  | keyof (typeof base)["en-US"]
-  | keyof (typeof shell)["en-US"]
-  | keyof (typeof today)["en-US"]
-  | keyof (typeof selling)["en-US"]
-  | keyof (typeof quotes)["en-US"]
-  | keyof (typeof deal)["en-US"]
-  | keyof (typeof visits)["en-US"]
-  | keyof (typeof team)["en-US"]
-  | keyof (typeof cover)["en-US"]
-  | keyof (typeof teamwork)["en-US"]
-  | keyof (typeof accounts)["en-US"]
-  | keyof (typeof inbox)["en-US"]
-  | keyof (typeof own)["en-US"]
-  | keyof (typeof customer)["en-US"]
-  | keyof (typeof customerpay)["en-US"]
-  | keyof (typeof quotepay)["en-US"]
-  | keyof (typeof appsettings)["en-US"]
-  | keyof (typeof finding)["en-US"]
-  | keyof (typeof callnotes)["en-US"]
-  | keyof (typeof territory)["en-US"]
-  | keyof (typeof aftersale)["en-US"]
-  | keyof (typeof aftercare)["en-US"]
-  | keyof (typeof supply)["en-US"]
-  | keyof (typeof showroom)["en-US"]
-  | keyof (typeof jobs)["en-US"]
-  | keyof (typeof crew)["en-US"]
-  | keyof (typeof hours)["en-US"]
-  | keyof (typeof fleet)["en-US"]
-  | keyof (typeof offline)["en-US"]
-  | keyof (typeof vandays)["en-US"]
-  | keyof (typeof removals)["en-US"]
-  | keyof (typeof scorecard)["en-US"]
-  | keyof (typeof dealrules)["en-US"]
-  | keyof (typeof guards)["en-US"]
-  | keyof (typeof signedcopy)["en-US"]
-  | keyof (typeof helping)["en-US"]
-  | keyof (typeof texts)["en-US"];
+export type MessageKey = keyof typeof sharedEn | keyof typeof customerEn | keyof typeof staffEn;

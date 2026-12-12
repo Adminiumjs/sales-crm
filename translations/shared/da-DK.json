@@ -1,0 +1,8 @@
+{
+  "base.outside.heading": "Dette er medarbejdersiden af Sales CRM",
+  "base.outside.body": "Den kører i Adminium, som opbevarer dataene og logger folk ind. Installer appen i Adminium, og åbn den derfra.",
+  "base.unreachable.heading": "Adminium kunne ikke nås",
+  "base.unreachable.body": "Intet gik tabt. Tjek forbindelsen, og prøv igen.",
+  "base.tryAgain": "Prøv igen",
+  "base.signedInAs": "Logget ind som {name}"
+}

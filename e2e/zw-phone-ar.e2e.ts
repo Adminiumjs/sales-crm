@@ -26,7 +26,7 @@
  */
 import type { APIRequestContext, Page } from "@playwright/test";
 
-import { hours } from "../src/i18n/strings/hours.ts";
+import staffAr from "../translations/staff/ar-EG.json" with { type: "json" };
 import { expect, picture, test } from "./fixtures.ts";
 import { csrf, inArabic, rows, STAFF, watch, type Data } from "./helpers.ts";
 import { asOwner } from "./zw-helpers.ts";
@@ -36,7 +36,7 @@ const SAMPLE_WEEK = "2026-07-20";
 const CERT = "zw-ar Working at height";
 
 /** An Arabic string of the app's, its `{names}` filled. */
-const ar = (key: keyof (typeof hours)["ar-EG"], vars: Record<string, string> = {}): string => hours["ar-EG"][key].replace(/\{(\w+)\}/g, (_, name: string) => vars[name] ?? `{${name}}`);
+const ar = (key: keyof typeof staffAr, vars: Record<string, string> = {}): string => staffAr[key].replace(/\{(\w+)\}/g, (_, name: string) => vars[name] ?? `{${name}}`);
 
 const addDays = (day: string, days: number): string => new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 

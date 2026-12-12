@@ -1,0 +1,8 @@
+{
+  "base.outside.heading": "Dies ist die Mitarbeiterseite von Sales CRM",
+  "base.outside.body": "Sie läuft in Adminium, das die Daten hält und die Anmeldung übernimmt. Installieren Sie die App in Adminium und öffnen Sie sie von dort.",
+  "base.unreachable.heading": "Adminium ist nicht erreichbar",
+  "base.unreachable.body": "Es ist nichts verloren gegangen. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
+  "base.tryAgain": "Erneut versuchen",
+  "base.signedInAs": "Angemeldet als {name}"
+}

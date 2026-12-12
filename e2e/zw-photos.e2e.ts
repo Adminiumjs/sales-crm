@@ -19,7 +19,8 @@
  */
 import type { Page } from "@playwright/test";
 
-import { crew } from "../src/i18n/strings/crew.ts";
+import staffAr from "../translations/staff/ar-EG.json" with { type: "json" };
+import staffEn from "../translations/staff/en-US.json" with { type: "json" };
 import { expect, picture, test } from "./fixtures.ts";
 import { csrf, inArabic, rows, STAFF, watch } from "./helpers.ts";
 import { bookedVisit, takeAwayJobs, wonJobs } from "./zw-helpers.ts";
@@ -61,7 +62,7 @@ async function cameraJpeg(page: Page): Promise<Buffer> {
   return Buffer.from(base64, "base64");
 }
 
-const WRONG_KIND = { en: crew["en-US"]["cw.photo.wrongKind"], ar: crew["ar-EG"]["cw.photo.wrongKind"] };
+const WRONG_KIND = { en: staffEn["cw.photo.wrongKind"], ar: staffAr["cw.photo.wrongKind"] };
 
 /** How many files the phone keeps for its offline queue (every queue database of this origin). */
 const heldFiles = (page: Page): Promise<number> =>
