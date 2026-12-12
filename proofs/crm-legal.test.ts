@@ -48,7 +48,7 @@ import { adminPasswordHash, ADMIN_PASSWORD, sessionCookie } from './auth-helpers
 import { makeEnv, TEST_SECRET } from './helpers.js';
 
 // The server says the version it was built at; the app's floor is the release that keeps an install's legal texts.
-vi.mock('../src/version.js', () => ({ APP_VERSION: '0.3.93' }));
+vi.mock('../src/version.js', () => ({ APP_VERSION: '0.3.99' }));
 
 type Dialect = 'sqlite' | 'postgres' | 'mysql';
 type Row = Record<string, unknown>;
