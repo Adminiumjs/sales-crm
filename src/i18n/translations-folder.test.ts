@@ -29,8 +29,11 @@ import { describe, expect, it } from "vitest";
 // @ts-expect-error — a build script, plain JavaScript with no types of its own.
 import { drift, plan } from "../../scripts/words/convert.mjs";
 // @ts-expect-error — as above.
+import { labelsOf, splitIdOf } from "../../scripts/words/inline-manifest.mjs";
+// @ts-expect-error — as above.
 import config from "../../scripts/words/config.mjs";
 import whole from "../../whole/manifest.json" with { type: "json" };
+import places from "../../whole/manifest-places.json" with { type: "json" };
 import { readTranslationsFolder, TRANSLATIONS_DIR, type FolderProblem, type ReadFolderResult } from "../testing/translations-folder.ts";
 
 const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
@@ -96,6 +99,18 @@ describe("translations/", () => {
     expect(keys("shared").every((key) => key.startsWith("base."))).toBe(true);
     expect(keys("staff").length).toBeGreaterThan(4000);
     expect(keys("staff").some((key) => key.startsWith("customer.") || key.startsWith("base."))).toBe(false);
+  });
+
+  it("keys a label Adminium reads by where it sits under its English#id, so an edit made there reaches that place alone", async () => {
+    const { folder } = await readTranslationsFolder(diskReader(ROOT));
+    const english = folder?.words.get("manifest")?.get("en-US");
+    const split = [...(english?.keys() ?? [])].filter((key) => key.includes("#"));
+    expect(split).toEqual(["Quotes#table:quotes", "Visit notes#table:visit_notes", "Feedback#table:feedback", "Emails#link:emails"]);
+    for (const key of split) for (const tag of folder!.index.languages) expect(folder?.words.get("manifest")?.get(tag)?.has(key), `${tag} ${key}`).toBe(true);
+    // What stays beside the manifest is only what Adminium reads by its English alone.
+    const byId = new Set(labelsOf(whole, ["textConsent"]).filter(({ place }: { place: string }) => splitIdOf(place, whole) !== null).map(({ place }: { place: string }) => place));
+    expect(Object.keys(places).filter((place) => byId.has(place))).toEqual([]);
+    expect(Object.keys(places)).toHaveLength(107);
   });
 
   it("is what `node scripts/words/convert.mjs` writes, the manifest's labels and their places with it, and a second run changes nothing", async () => {

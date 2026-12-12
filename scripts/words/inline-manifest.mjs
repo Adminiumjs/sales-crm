@@ -13,9 +13,16 @@
  * written from it (`npm run words`, and at build), so the two never drift.
  *
  * One English may need two words where it stands ("Sent" of a quote, "Sent"
- * of a text). A map's language that differs from the folder's word for its
- * English is the place's own, kept in a small file beside the manifest (the
- * config's `places`):
+ * of a text). Where Adminium reads a label by its place as well as by its
+ * English, the folder keys the place's words `English#id` (`Quotes#table:quotes`),
+ * so an edit made on a server reaches that place alone. Adminium reads these
+ * places so: a nav link (`navLinks[ref=…].label`, `link:`), a nav group
+ * (`navGroups[key=…]`, `group:`), a part (`modules[id=…]`, `part:`), a rule's
+ * name (`automations[key=…].name`, `rule:`), and a table's plural label, or its
+ * label when it has no plural (`table:`). Any other place (a column, a choice,
+ * an action, a page's column) is read by its English only: a map's language
+ * that differs from the folder's word for its English is the place's own,
+ * kept in a small file beside the manifest (the config's `places`):
  *
  *   { "requiredSchema.tables[ref=texts].columns[ref=sent_at].label": { "en-US": "Sent", "de-DE": "Gesendet" } }
  *
@@ -27,7 +34,10 @@
  *
  * The first run (no folder yet) takes, for each English and language, the
  * word most of its places say (the first one met on a tie) into the folder,
- * and every other place's word into `places`. After that the folder and
+ * and every other place's word under its `English#id`, or into `places`. An
+ * entry of `places` at a place Adminium reads by its id moves to its
+ * `English#id`; an `English#id` whose place is gone, or says another English,
+ * stops the run. After that the folder and
  * `places` are the source, and the manifest's words are what is written from
  * them: a word changed in a map by hand is put back, unless its English is new
  * to the folder (then it is read as the first run reads it).
@@ -54,6 +64,39 @@ function itemName(items, at) {
     }
   }
   return `#${String(at)}`;
+}
+
+const ID = '[A-Za-z0-9][A-Za-z0-9._-]{0,63}';
+const SPLIT = new RegExp(`^(.*)#((?:nav|group|link|part|table|rule):${ID})$`);
+const PLACES = [
+  [new RegExp(`^navLinks\\[ref=(${ID})\\]\\.label$`), 'link'],
+  [new RegExp(`^navGroups\\[key=(${ID})\\]\\.label$`), 'group'],
+  [new RegExp(`^modules\\[id=(${ID})\\]\\.label$`), 'part'],
+  [new RegExp(`^automations\\[key=(${ID})\\]\\.name$`), 'rule'],
+  [new RegExp(`^requiredSchema\\.tables\\[ref=(${ID})\\]\\.labelPlural$`), 'table'],
+  [new RegExp(`^requiredSchema\\.tables\\[ref=(${ID})\\]\\.label$`), 'table'],
+];
+
+/**
+ * The id Adminium reads the label at a place by (`table:quotes`), or null for
+ * a place it reads by the English alone. A table's label is read by its id
+ * only when the table has no plural label: the one reader of a table's id
+ * takes the plural first.
+ */
+export function splitIdOf(place, manifest) {
+  for (const [pattern, kind] of PLACES) {
+    const found = pattern.exec(place);
+    if (found === null) continue;
+    if (kind === 'table' && place.endsWith('.label') && manifest.requiredSchema?.tables?.find((table) => table?.ref === found[1])?.labelPlural !== undefined) return null;
+    return `${kind}:${found[1]}`;
+  }
+  return null;
+}
+
+/** A folder key's English and place (`Quotes#table:quotes`), or null for a plain English. */
+export function splitOf(key) {
+  const found = SPLIT.exec(key);
+  return found === null ? null : { english: found[1], id: found[2] };
 }
 
 const isLabel = (value) => value !== null && typeof value === 'object' && !Array.isArray(value) && typeof value[ENGLISH] === 'string' && Object.values(value).every((text) => typeof text === 'string');
@@ -138,17 +181,52 @@ export async function read(appDir, { file, places: placesFile, skip = [] }, fold
   const order = Object.keys(words[ENGLISH]);
   for (const tag of Object.keys(words)) if (tag !== ENGLISH) words[tag] = Object.fromEntries(order.filter((english) => english in words[tag]).map((english) => [english, words[tag][english]]));
 
-  // The places' own words: the file's, checked, and a place of an English new to the folder that says another word.
+  // The places Adminium reads by their id, and the words a place there says that its English does not.
+  const ids = new Map(labels.map(({ place }) => [place, splitIdOf(place, manifest)]).filter(([, id]) => id !== null));
+  const heldSplits = new Map(Object.keys(heldEnglish ?? {}).flatMap((key) => (splitOf(key) === null ? [] : [[key, splitOf(key)]])));
+  const splits = new Map();
+  for (const { place, map } of labels) {
+    const id = ids.get(place);
+    if (id === undefined) continue;
+    const english = map[ENGLISH];
+    const key = `${english}#${id}`;
+    let own = null;
+    if (!isNew(english) && heldSplits.has(key)) own = Object.fromEntries(Object.entries(held).filter(([tag]) => tag !== ENGLISH && held[tag][key] !== undefined).map(([tag]) => [tag, held[tag][key]]));
+    else if (!isNew(english) && known?.[place] !== undefined && known[place][ENGLISH] === english) own = Object.fromEntries(Object.entries(known[place]).filter(([tag]) => tag !== ENGLISH));
+    else if (isNew(english)) {
+      const differs = Object.entries(map).filter(([tag, text]) => tag !== ENGLISH && text !== words[tag][english]);
+      if (differs.length > 0) own = Object.fromEntries(Object.entries(map).filter(([tag]) => tag !== ENGLISH));
+    }
+    heldSplits.delete(key);
+    if (own === null) continue;
+    splits.set(key, { english, words: Object.fromEntries(Object.keys(words).filter((tag) => tag !== ENGLISH).map((tag) => [tag, own[tag] ?? words[tag][english]]).filter(([, text]) => text !== undefined)) });
+  }
+  for (const [key, { english, id }] of heldSplits) {
+    const there = labels.find(({ place }) => ids.get(place) === id);
+    throw new Error(there === undefined
+      ? `translations/manifest: "${key}" is for a label at ${id}, and Adminium reads no label of ${file} by that id any more. Remove it from every language, or key it by where its label moved.`
+      : `translations/manifest: "${key}" is for "${english}", and the label at ${id} is "${there.map[ENGLISH]}" now. Write its words again for the new English, or remove them.`);
+  }
+  // Each English's places right after it, in the order met.
+  const plain = Object.keys(words[ENGLISH]);
+  const keyed = plain.flatMap((english) => [english, ...[...splits.keys()].filter((key) => splits.get(key).english === english)]);
+  for (const [key, split] of splits) {
+    words[ENGLISH][key] = split.english;
+    for (const [tag, text] of Object.entries(split.words)) words[tag][key] = text;
+  }
+  for (const tag of Object.keys(words)) words[tag] = Object.fromEntries(keyed.filter((key) => key in words[tag]).map((key) => [key, words[tag][key]]));
+
+  // The places' own words, where Adminium reads by the English alone: the file's, checked, and a place of an English new to the folder that says another word.
   const places = {};
   const at = new Map(labels.map((label) => [label.place, label.map]));
   for (const [place, own] of Object.entries(known ?? {})) {
     const map = at.get(place);
     if (map === undefined) throw new Error(`${placesFile}: there is no label at ${place} in ${file} any more. Remove its entry, or name the place it moved to.`);
     if (own[ENGLISH] !== map[ENGLISH]) throw new Error(`${placesFile}: the label at ${place} is "${map[ENGLISH]}" now, and its own words are for "${String(own[ENGLISH])}". Write them again for the new English, or remove them.`);
-    if (!isNew(map[ENGLISH])) places[place] = own;
+    if (!isNew(map[ENGLISH]) && !ids.has(place)) places[place] = own;
   }
   for (const { place, map } of labels) {
-    if (!isNew(map[ENGLISH])) continue;
+    if (!isNew(map[ENGLISH]) || ids.has(place)) continue;
     const own = Object.fromEntries(Object.entries(map).filter(([tag, text]) => tag !== ENGLISH && text !== words[tag][map[ENGLISH]]));
     if (Object.keys(own).length > 0) places[place] = { [ENGLISH]: map[ENGLISH], ...own };
   }
@@ -159,19 +237,21 @@ export async function read(appDir, { file, places: placesFile, skip = [] }, fold
 
 /**
  * A copy of the manifest with each label's languages written from `words` (the
- * folder's `manifest` part) and `places` (the places' own words). A language
- * the folder has no word for keeps the map's. Throws on a place whose English
- * is not the map's.
+ * folder's `manifest` part: a place's `English#id`, else its English) and
+ * `places` (the places' own words). A language the folder has no word for
+ * keeps the map's. Throws on a place whose English is not the map's.
  */
 export function withLabels(manifest, words, places = {}, skip = []) {
   const out = structuredClone(manifest);
   const tags = Object.keys(words).filter((tag) => tag !== ENGLISH);
   for (const { place, map } of labelsOf(out, skip)) {
     const english = map[ENGLISH];
+    const id = splitIdOf(place, out);
+    const split = id === null || words[ENGLISH]?.[`${english}#${id}`] === undefined ? null : `${english}#${id}`;
     const own = places[place];
     if (own !== undefined && own[ENGLISH] !== english) throw new Error(`The label at ${place} is "${english}", and its own words are for "${String(own[ENGLISH])}".`);
     for (const tag of tags) {
-      const text = own?.[tag] ?? words[tag]?.[english];
+      const text = own?.[tag] ?? (split === null ? undefined : words[tag]?.[split]) ?? words[tag]?.[english];
       if (text !== undefined) map[tag] = text;
     }
   }

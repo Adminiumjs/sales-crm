@@ -469,9 +469,12 @@ change, and the app's own words stand.
   label's word is changed in `translations/manifest/<tag>.json`, never in the manifest: a test fails
   when the two differ. A new label needs only its English (`{ "en-US": "…" }`) where the English is
   known; a new English brings its words with it and the next run files them. Where one English needs
-  another word in one place ("Sent" of a text, not of a quote), that place keeps its own in
-  `whole/manifest-places.json`, by the path to the label; a place whose English changes stops the run
-  until its entry is written again.
+  another word in one place, and Adminium reads that place by where it sits (a nav link, a nav group, a
+  part, a rule's name, a table's plural label), the folder keys it `English#id`: `Quotes#table:quotes`,
+  `Emails#link:emails`, and an edit made on a server reaches that place alone. Any other place ("Sent"
+  of a text's column, not of a quote's) is read by its English only, and keeps its own words in
+  `whole/manifest-places.json`, by the path to the label. A place whose English changes, or an
+  `English#id` whose label is gone, stops the run until its words are written again.
 - **Plurals.** A word that counts is written `{count} deal|{count} deals`: one form for each of the
   language's plural categories as `Intl` names them, in the order zero, one, two, few, many, other.
   English, German and Danish take two forms, French three, Czech four, Arabic six and Chinese one.

@@ -11,7 +11,7 @@
  * small app written for the test, so the scripts are trusted before they touch
  * a real one.
  */
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -34,7 +34,7 @@ import { hashOf, keyOf, partOf, slugOf } from "../../scripts/words/sentences.mjs
 // @ts-expect-error — as above.
 import { offScript, read as readRows } from "../../scripts/words/rows.mjs";
 // @ts-expect-error — as above.
-import { labelsOf, withLabels } from "../../scripts/words/inline-manifest.mjs";
+import { labelsOf, splitIdOf, withLabels } from "../../scripts/words/inline-manifest.mjs";
 
 const scratch = mkdtempSync(join(tmpdir(), "words-scripts-"));
 afterAll(() => rmSync(scratch, { recursive: true, force: true }));
@@ -371,13 +371,18 @@ describe("a manifest that holds its own labels (`inline`)", () => {
     name: "Shop",
     requiredSchema: {
       tables: [
-        { ref: "quotes", label: label("Quote", "Angebot", "Devis"), columns: [{ ref: "sent", label: label("Sent", "Gesendet", "Envoyé") }, { ref: "state", label: label("State", "Status", "État") }] },
+        { ref: "quotes", label: label("Quote", "Angebot", "Devis"), labelPlural: label("Quotes", "Angebote", "Devis"), columns: [{ ref: "sent", label: label("Sent", "Gesendet", "Envoyé") }, { ref: "state", label: label("State", "Status", "État") }] },
         { ref: "texts", label: label("Text", "SMS", "SMS"), columns: [{ ref: "sent", label: label("Sent", "Verschickt", "Envoyé") }] },
         { ref: "calls", label: label("Call", "Anruf", "Appel"), columns: [{ ref: "sent", label: label("Sent", "Gesendet", "Envoyé") }] },
       ],
     },
     publicAccess: [{ table: "texts", textConsent: { wording: { version: 1, text: label("Text me", "Schreib mir", "Écris-moi") } } }],
     emailTemplates: [{ key: "sent", locales: { "en-US": { subject: "Sent" } } }],
+    // Two links of one English: Adminium reads a link's label by its ref as well.
+    navLinks: [
+      { ref: "quotes", label: label("Quotes", "Angebote", "Devis") },
+      { ref: "offers", label: label("Quotes", "Offerten", "Devis") },
+    ],
   };
   const INLINE = { ...CONFIG, manifest: { layout: "inline", file: "whole/manifest.json", places: "whole/manifest-places.json", skip: ["textConsent"] } };
   const dir = app("inline", { ...SHOP, "whole/manifest.json": `${JSON.stringify(MANIFEST, null, 2)}\n` });
@@ -386,19 +391,34 @@ describe("a manifest that holds its own labels (`inline`)", () => {
   it("names each label's place by its items' ids, and reads no map that is not a label or is skipped", () => {
     expect(labelsOf(MANIFEST, ["textConsent"]).map((one: { place: string }) => one.place)).toEqual([
       "requiredSchema.tables[ref=quotes].label",
+      "requiredSchema.tables[ref=quotes].labelPlural",
       "requiredSchema.tables[ref=quotes].columns[ref=sent].label",
       "requiredSchema.tables[ref=quotes].columns[ref=state].label",
       "requiredSchema.tables[ref=texts].label",
       "requiredSchema.tables[ref=texts].columns[ref=sent].label",
       "requiredSchema.tables[ref=calls].label",
       "requiredSchema.tables[ref=calls].columns[ref=sent].label",
+      "navLinks[ref=quotes].label",
+      "navLinks[ref=offers].label",
     ]);
+  });
+
+  it("names the id Adminium reads a label by where it has one: a link, a table's plural, a table's label when it has no plural", () => {
+    const ids = labelsOf(MANIFEST, ["textConsent"]).map(({ place }: { place: string }) => splitIdOf(place, MANIFEST));
+    expect(ids).toEqual([null, "table:quotes", null, null, "table:texts", null, "table:calls", null, "link:quotes", "link:offers"]);
+    expect(splitIdOf("modules[id=selling].label", MANIFEST)).toBe("part:selling");
+    expect(splitIdOf("navGroups[key=setup].label", MANIFEST)).toBe("group:setup");
+    expect(splitIdOf("automations[key=deal-made].name", MANIFEST)).toBe("rule:deal-made");
+    expect(splitIdOf("navLinks[#2].label", MANIFEST)).toBeNull();
   });
 
   it("puts the word most places say in the folder, every other place's in its places, and writes the manifest back as it was", async () => {
     const { files } = (await plan(dir, INLINE)) as { files: Record<string, string> };
     write(dir, files);
-    expect(read(files, "translations/manifest/de-DE.json")).toEqual({ Quote: "Angebot", Sent: "Gesendet", State: "Status", Text: "SMS", Call: "Anruf" });
+    expect(read(files, "translations/manifest/de-DE.json")).toEqual({ Quote: "Angebot", Quotes: "Angebote", "Quotes#link:offers": "Offerten", Sent: "Gesendet", State: "Status", Text: "SMS", Call: "Anruf" });
+    expect(read(files, "translations/manifest/en-US.json")).toMatchObject({ Quotes: "Quotes", "Quotes#link:offers": "Quotes" });
+    expect(read(files, "translations/manifest/fr-FR.json")).toMatchObject({ "Quotes#link:offers": "Devis" });
+    // A column is read by its English alone: its own word stays beside the manifest.
     expect(read(files, "whole/manifest-places.json")).toEqual({ "requiredSchema.tables[ref=texts].columns[ref=sent].label": { "en-US": "Sent", "de-DE": "Verschickt" } });
     expect(files["whole/manifest.json"]).toBe(`${JSON.stringify(MANIFEST, null, 2)}\n`);
     // The words a customer agrees to are not a label anybody edits: they stay where the consent log reads them.
@@ -412,10 +432,11 @@ describe("a manifest that holds its own labels (`inline`)", () => {
 
   it("writes a word changed in the folder into every place that has no word of its own, and keeps the place's own", async () => {
     const path = join(dir, "translations/manifest/de-DE.json");
-    writeFileSync(path, `${JSON.stringify({ Quote: "Angebot", Sent: "Versendet", State: "Status", Text: "SMS", Call: "Anruf" }, null, 2)}\n`);
+    writeFileSync(path, `${JSON.stringify({ Quote: "Angebot", Quotes: "Angebote", "Quotes#link:offers": "Angebote bei Partnern", Sent: "Versendet", State: "Status", Text: "SMS", Call: "Anruf" }, null, 2)}\n`);
     const { files } = (await plan(dir, INLINE)) as { files: Record<string, string> };
-    const tables = (read(files, "whole/manifest.json") as typeof MANIFEST).requiredSchema.tables;
-    expect(tables.map((table) => table.columns[0]!.label["de-DE"])).toEqual(["Versendet", "Verschickt", "Versendet"]);
+    const written = read(files, "whole/manifest.json") as typeof MANIFEST;
+    expect(written.requiredSchema.tables.map((table) => table.columns[0]!.label["de-DE"])).toEqual(["Versendet", "Verschickt", "Versendet"]);
+    expect(written.navLinks.map((link) => link.label["de-DE"])).toEqual(["Angebote", "Angebote bei Partnern"]);
     expect(drift(dir, files)).toEqual(["whole/manifest.json"]);
   });
 
@@ -439,5 +460,36 @@ describe("a manifest that holds its own labels (`inline`)", () => {
     gone.requiredSchema.tables.splice(1, 1);
     writeFileSync(join(moved, "whole/manifest.json"), `${JSON.stringify(gone, null, 2)}\n`);
     await expect(plan(moved, INLINE)).rejects.toThrow(/there is no label at requiredSchema\.tables\[ref=texts\]/);
+  });
+
+  it("moves a place Adminium reads by its id out of the places file into its English#id", async () => {
+    const dir = app("inline-move", { ...SHOP, "whole/manifest.json": `${JSON.stringify(MANIFEST, null, 2)}\n` });
+    write(dir, ((await plan(dir, INLINE)) as { files: Record<string, string> }).files);
+    const tag = (one: string) => join(dir, `translations/manifest/${one}.json`);
+    for (const one of ["en-US", "de-DE", "fr-FR"]) {
+      const words = JSON.parse(readFileSync(tag(one), "utf8")) as Record<string, string>;
+      delete words["Quotes#link:offers"];
+      writeFileSync(tag(one), `${JSON.stringify(words, null, 2)}\n`);
+    }
+    const places = { "navLinks[ref=offers].label": { "en-US": "Quotes", "de-DE": "Offerten" }, "requiredSchema.tables[ref=texts].columns[ref=sent].label": { "en-US": "Sent", "de-DE": "Verschickt" } };
+    writeFileSync(join(dir, "whole/manifest-places.json"), `${JSON.stringify(places, null, 2)}\n`);
+    const { files } = (await plan(dir, INLINE)) as { files: Record<string, string> };
+    expect(read(files, "translations/manifest/de-DE.json")).toMatchObject({ "Quotes#link:offers": "Offerten" });
+    expect(read(files, "translations/manifest/fr-FR.json")).toMatchObject({ "Quotes#link:offers": "Devis" });
+    expect(Object.keys(read(files, "whole/manifest-places.json"))).toEqual(["requiredSchema.tables[ref=texts].columns[ref=sent].label"]);
+    expect(files["whole/manifest.json"]).toBe(`${JSON.stringify(MANIFEST, null, 2)}\n`);
+  });
+
+  it("stops on an English#id whose label is gone, or says another English now", async () => {
+    const dir = app("inline-split-moved", { ...SHOP, "whole/manifest.json": `${JSON.stringify(MANIFEST, null, 2)}\n` });
+    write(dir, ((await plan(dir, INLINE)) as { files: Record<string, string> }).files);
+    const renamed = structuredClone(MANIFEST);
+    renamed.navLinks[1]!.label["en-US"] = "Offers";
+    writeFileSync(join(dir, "whole/manifest.json"), `${JSON.stringify(renamed, null, 2)}\n`);
+    await expect(plan(dir, INLINE)).rejects.toThrow(/"Quotes#link:offers" is for "Quotes", and the label at link:offers is "Offers" now/);
+    const gone = structuredClone(MANIFEST);
+    gone.navLinks.splice(1, 1);
+    writeFileSync(join(dir, "whole/manifest.json"), `${JSON.stringify(gone, null, 2)}\n`);
+    await expect(plan(dir, INLINE)).rejects.toThrow(/"Quotes#link:offers" is for a label at link:offers, and Adminium reads no label/);
   });
 });

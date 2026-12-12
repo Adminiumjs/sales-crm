@@ -37,11 +37,6 @@
     "en-US": "Quote",
     "ar-EG": "عرض سعر"
   },
-  "requiredSchema.tables[ref=quotes].labelPlural": {
-    "en-US": "Quotes",
-    "zh-CN": "报价单",
-    "zh-TW": "報價單"
-  },
   "requiredSchema.tables[ref=quotes].columns[ref=valid_until].label": {
     "en-US": "Valid until",
     "da-DK": "Gælder til"
@@ -69,14 +64,6 @@
     "da-DK": "Gennemført",
     "cs-CZ": "Proběhla",
     "ar-EG": "تمت"
-  },
-  "requiredSchema.tables[ref=visit_notes].labelPlural": {
-    "en-US": "Visit notes",
-    "de-DE": "Besuchsnotizen",
-    "fr-FR": "Comptes rendus de visite",
-    "da-DK": "Besøgsnotater",
-    "cs-CZ": "Zápisy z obhlídek",
-    "ar-EG": "ملاحظات الزيارات"
   },
   "requiredSchema.tables[ref=visit_notes].columns[ref=visit_id].label": {
     "en-US": "Site visit",
@@ -325,12 +312,6 @@
   "requiredSchema.tables[ref=delivery_note_lines].columns[ref=note_id].label": {
     "en-US": "Delivery note",
     "ar-EG": "إشعار التسليم"
-  },
-  "requiredSchema.tables[ref=feedback].labelPlural": {
-    "en-US": "Feedback",
-    "de-DE": "Rückmeldungen",
-    "da-DK": "Tilbagemeldinger",
-    "ar-EG": "التقييمات"
   },
   "requiredSchema.tables[ref=complaints].columns[ref=cause].rules.enumLabels.labels.damaged": {
     "en-US": "Damage",
@@ -638,9 +619,5 @@
     "en-US": "Total",
     "zh-CN": "总计",
     "zh-TW": "總計"
-  },
-  "navLinks[ref=emails].label": {
-    "en-US": "Emails",
-    "zh-TW": "郵件"
   }
 }
