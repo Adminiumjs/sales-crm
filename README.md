@@ -439,15 +439,64 @@ role, a page or the sample; `stage.json` says which parts each stage brings. Aft
 ```bash
 npm run stage          # writes manifest.json and seeds/ for the released stage
 npm run stage:check    # fails if they are not what whole/ derives
+npm run manifest       # writes whole/'s labels from translations/, then the stage
 ```
 
 The sample is generated, never edited by hand: its rows come from the plan's generator, and the
 figures the specs check are that generator's ledger.
 
+## This app's words
+
+Every word the app shows is in `translations/`, the folder Adminium reads from 0.3.99 (format
+`adminium-translations/1`), in eight languages: English (US), German, French, Danish, Czech, Egyptian
+Arabic and Chinese (Simplified and Traditional). On a server, the people who run it can change any of
+these words, add a language of their own, and switch one off; the app reads what they wrote over its
+own words, offers the server's languages on the staff side and on the customer's quote page, and shows
+English for a word nobody wrote in a language. Adminium is updated first: an older one never names a
+change, and the app's own words stand.
+
+- **The parts.** `translations/staff/<tag>.json` holds every staff screen's words,
+  `customer/` the quote page's and its payments' (`customer.*`), `shared/` the few both sides draw
+  (`base.*`), and `manifest/` the manifest's labels, keyed by their
+  English. A key is in one part only. The customer's build carries `customer` and `shared` and nothing
+  of `staff`.
+- **Changing a word.** Edit it in every language's file and run `npm test`.
+- **A new key.** Add it to every language's file of its part, then run `npm run words -- --check`,
+  which says whether the folder is in order (`npm run words` writes it back).
+- **The manifest's labels.** `whole/manifest.json` keeps each label with its languages, as Adminium
+  reads them, and they are written there from `translations/manifest` (`npm run words`, which `npm run
+  manifest` runs first in `build` and `build:surface`, then `npm run stage` cuts `manifest.json`). So a
+  label's word is changed in `translations/manifest/<tag>.json`, never in the manifest: a test fails
+  when the two differ. A new label needs only its English (`{ "en-US": "…" }`) where the English is
+  known; a new English brings its words with it and the next run files them. Where one English needs
+  another word in one place ("Sent" of a text, not of a quote), that place keeps its own in
+  `whole/manifest-places.json`, by the path to the label; a place whose English changes stops the run
+  until its entry is written again.
+- **Plurals.** A word that counts is written `{count} deal|{count} deals`: one form for each of the
+  language's plural categories as `Intl` names them, in the order zero, one, two, few, many, other.
+  English, German and Danish take two forms, French three, Czech four, Arabic six and Chinese one.
+- **Locked words.** The box a customer says yes to texts by (`text.box`) is listed in `locked` in
+  `translations/index.json`: whoever works the deal reads them those words and their yes is kept with
+  them, and the enquiry form's box says the same, so no server may change it in the eight languages the
+  app ships. The form's own box is the consent log's, and is not one of the folder's labels.
+- **The legal words.** The "Accept and pay" button, the line that no right of withdrawal applies, the
+  legal guarantee, the model withdrawal form and the "Cancel a contract" buttons are the legal kit's,
+  locked in its eight languages. In a language the server added they read the words written there for
+  the kit, else the English. How the contract is made, the legal pages' names and what Studio still
+  needs are the kit's too, and read English in such a language.
+- **The e-mails' words** stay in `whole/manifest.json`, with each e-mail template.
+- **Checking it.** `adminium words check .` reads the folder as a server does;
+  `src/i18n/translations-folder.test.ts` runs a copy of the server's reader over it.
+
+The scripts in `scripts/words/` are generic: `config.mjs` says where this app's words were kept before
+the folder (area modules, and rows of a key and its languages in the app's own order) and which part
+each old area went to.
+
 ## Project structure
 
 ```
-whole/            the app with every stage: manifest.json and seeds/ (edit HERE)
+whole/            the app with every stage: manifest.json and seeds/ (edit HERE), manifest-places.json
+translations/     every word the app shows, by part and language
 stage.json        which parts each stage brings, and which stage is released
 manifest.json     the released stage, cut from whole/ (do not edit by hand)
 seeds/            the released stage's sample, cut the same way
@@ -458,12 +507,12 @@ src/
   customer/       the customer's quote page
   staffSession.ts the one client every screen reads and writes through
   lib/format.ts   every figure, day and time, in the reader's language and the install's currency
-  i18n/           the eight languages
+  i18n/           the runtime: the folder's words, the server's edits and languages
   testing/        the manifest's tests, and the vendored validator
 e2e/              the stand, and the browser specs
 proofs/           the app on a whole server, on three engines
 reference/        the screens of the app's earlier version, kept to read; nothing builds them
-scripts/          release, staging, validator sync, the translation ledger, the proofs' runner
+scripts/          release, staging, validator sync, the translation ledger, the proofs' runner, words/
 ```
 
 ## License
