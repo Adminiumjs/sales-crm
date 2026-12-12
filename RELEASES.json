@@ -78,6 +78,12 @@
       "version": "0.2.12",
       "integrity": "sha512-ifd5/LS7cjAC1EJNfezNqZmLosYJP0RR38TK8yoZD/VxriaxgaeZaLp8FQTAnHExgrsX27qfi+o2YlVm5zTFfg==",
       "publishedAt": "2026-12-08T10:53:14.000Z"
+    },
+    {
+      "name": "@adminiumjs/app-crm",
+      "version": "0.2.13",
+      "integrity": "sha512-QHBlJ2Jn1N5RNmar8r464Ak4p2fQ43Wr0Ihy5dYG6Jkh10ub1ysy+v1noevcwWupgnV/vsJHgZlE/wbfVja7jA==",
+      "publishedAt": "2026-12-12T07:32:11.000Z"
     }
   ]
 }
