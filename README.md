@@ -211,6 +211,13 @@ The tests check the manifest against Adminium's own validator, a copy of which i
 `src/testing/manifest/`; `node scripts/sync-manifest-validator.mjs` takes a fresh copy from
 `ADMINIUM_REPO`.
 
+## Updating to 0.2.14
+
+0.2.14 needs Adminium 0.3.99 or later, as 0.2.13 did. It updates an install of 0.2.13 in place, changes no table, asks
+the owner to allow nothing and keeps every row, setting and skin as it was.
+
+- Licensed under MIT from this version (earlier versions stay AGPL-3.0); built on Adminium's MIT packages 0.4.4.
+
 ## Updating to 0.2.13
 
 0.2.13 needs Adminium 0.3.99 or later (0.2.12 needed 0.3.93): update Adminium first, then the app. It updates an install
