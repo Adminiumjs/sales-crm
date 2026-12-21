@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 /**
  * LANDING PAGES IN THE CRM: the marketer's home and the sample's pages, on
  * the whole server, on SQLite, Postgres and MySQL, with Forms, Live chat and

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 /**
  * Stage 3, Vehicles and crew part B: TIME SHEETS AND CERTIFICATES, against the
  * whole server on SQLite, Postgres and MySQL, with the app's own manifest and

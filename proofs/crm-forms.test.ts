@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 /**
  * WEBSITE FORMS MAKE ENQUIRIES, AND THE BROCHURE: the CRM with the Forms
  * add-on on the whole server, on SQLite, Postgres and MySQL, a stranger's

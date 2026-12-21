@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: MIT
 #
 # Inside the Playwright image, for scripts/e2e-docker.sh: /work is a volume kept between runs, /src holds the engine's
 # and the add-ons' archives and this app's working tree (read only), /out takes what a failed spec saw.

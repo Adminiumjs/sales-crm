@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 /**
  * E-MAIL 17'S SIGNED COPY AS A PDF, AND ITS TICKS, against the
  * whole server on SQLite, Postgres and MySQL, each try made signed in as the

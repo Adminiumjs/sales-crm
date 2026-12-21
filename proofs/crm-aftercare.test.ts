@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 /**
  * AFTER THE JOB, against the whole server on SQLite, Postgres
  * and MySQL, with the app's own manifest (every part; Jobs on site and After

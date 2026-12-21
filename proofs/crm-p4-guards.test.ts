@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 /**
  * THE GUARDS THE ENGINE OF 0.3.35 GIVES THE CRM,
  * against the whole server on SQLite, Postgres and MySQL, with the app's own

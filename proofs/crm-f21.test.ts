@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 /**
  * THE SALES CRM'S RULES AND E-MAILS OF STAGE 1, against the whole
  * server on SQLite, Postgres and MySQL, with the app's own manifest and

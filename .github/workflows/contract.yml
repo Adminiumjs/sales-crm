@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: MIT
 #
 # Sales CRM's own contract check, beside `ci.yml` (the fleet's synced workflow:
 # build, the unit suite, the manifest; never hand-edited).

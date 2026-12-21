@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 /**
  * Stage 2: THE FIELD CREW'S PHONE, against the whole server on
  * SQLite, Postgres and MySQL, with the app's own manifest and Jobs on site

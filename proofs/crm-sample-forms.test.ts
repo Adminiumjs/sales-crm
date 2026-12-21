@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 /**
  * THE SAMPLE'S FORMS, SERVED: the CRM with the Forms add-on as the add-ons
  * checkout built it, its sample added, on the whole server, on SQLite,

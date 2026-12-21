@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 /**
  * CODEMOD (LAYOUT `inline`): THE MANIFEST'S LABELS, WRITTEN IN THE MANIFEST.
  *

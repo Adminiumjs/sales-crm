@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 /**
  * Stage 3: VEHICLES AND CREW, part A: vehicles, their checks,
  * faults and fuel, subcontractors and insurance claims, against the whole

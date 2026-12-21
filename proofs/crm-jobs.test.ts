@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 /**
  * Stage 2: JOBS ON SITE, THE OFFICE SIDE, against the whole server on SQLite, Postgres and MySQL, with the
  * app's own manifest and the part switched on, each try made signed in as

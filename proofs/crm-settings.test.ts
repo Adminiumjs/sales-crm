@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 /**
  * Stage 1: SETTINGS, PLACES AND THE ROWS A
  * BUSINESS SETS UP FIRST, against the whole server on SQLite, Postgres and

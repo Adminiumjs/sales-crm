@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 /**
  * SHOWROOM AND SAMPLES, with the showroom's settings and mails, against the whole server on SQLite, Postgres and
  * MySQL, with the app's own manifest, each try made signed in as the person

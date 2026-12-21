@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 /**
  * A SURVEY AFTER THE JOB, AND ITS ANSWER AS THE JOB'S FEEDBACK: the CRM with
  * the Forms add-on as the add-ons checkout built it, on the whole server, on

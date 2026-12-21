@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 /**
  * STEPS READ THROUGH A PLAN, A REMOVED MESSAGE, AND
  * WHAT A REMOVAL KEEPS, against the whole server on SQLite, Postgres and

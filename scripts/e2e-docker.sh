@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: MIT
 #
 # The browser specs on Linux, in Microsoft's Playwright image (the version this repo's lock file pins), the way
 # contract.yml runs them: CI=1, Node 22, the engine and the add-ons built inside the container, a stand on SQLite.
